@@ -26,35 +26,53 @@ th{background:#44513c;color:#fff}
 <div class="stats" id="stats"></div>
 <div class="abas">
 <button class="chip ativo" data-aba="pedidos" onclick="aba('pedidos',this)">Presentes e presenças</button>
+<button class="chip" data-aba="convidados" onclick="aba('convidados',this)">Lista de convidados</button>
 <button class="chip" data-aba="presentes" onclick="aba('presentes',this)">Editar presentes</button>
 <button class="chip" data-aba="config" onclick="aba('config',this)">Casamento e Pix</button>
 <button class="chip" onclick="sair()">Sair</button></div>
 <section id="aba-pedidos"></section>
+<section id="aba-convidados" class="oculto"></section>
 <section id="aba-presentes" class="oculto"></section>
 <section id="aba-config" class="oculto"></section>
 </main>
 <script src="assets/dados.js"></script>
 <script>
-let dados=cpLoad();const $=id=>document.getElementById(id);
+let dados=cpLoad(),editandoConvidado=-1;const $=id=>document.getElementById(id);
 function mostrar(){const logado=sessionStorage.getItem('cp-admin')==='1';
 $('login').classList.toggle('oculto',logado);$('painel').classList.toggle('oculto',!logado);if(logado)render()}
 function entrar(){if($('u').value.trim()==='anaepedro'&&$('s').value==='demo123'){sessionStorage.setItem('cp-admin','1');mostrar()}else $('erro').textContent='Usuário ou senha incorretos.'}
 function sair(){sessionStorage.removeItem('cp-admin');mostrar()}
 function aba(nome,btn){document.querySelectorAll('[data-aba]').forEach(b=>b.classList.toggle('ativo',b===btn));
-['pedidos','presentes','config'].forEach(a=>$('aba-'+a).classList.toggle('oculto',a!==nome))}
+['pedidos','convidados','presentes','config'].forEach(a=>$('aba-'+a).classList.toggle('oculto',a!==nome))}
 function render(){const c=dados.config;$('titulo').textContent=c.noiva+' & '+c.noivo;
 const conf=dados.pedidos.filter(p=>p.status==='confirmado'),pend=dados.pedidos.filter(p=>p.status!=='confirmado');
-const total=conf.reduce((s,p)=>s+p.total,0),presencas=conf.filter(p=>p.presenca==='sim').reduce((s,p)=>s+1+(p.acompanhantes||0),0);
+const total=conf.reduce((s,p)=>s+p.total,0),presencas=conf.filter(p=>p.presenca==='sim').reduce((s,p)=>s+(p.quemVai?p.quemVai.length:1+(p.acompanhantes||0)),0);
 $('stats').innerHTML=[[cpBRL(total),'recebido e confirmado'],[conf.length,'presentes confirmados'],[presencas,'presenças confirmadas'],[pend.length,'aguardando confirmação']]
 .map(x=>'<div class="stat"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('');
 $('aba-pedidos').innerHTML='<table><tr><th>Convidado</th><th>Presente</th><th>Valor</th><th>Presença</th><th>Status</th><th></th></tr>'+
 (dados.pedidos.length?dados.pedidos.map((p,i)=>`<tr><td><strong>${cpEsc(p.nome)}</strong><br><small>${cpEsc(p.whats||'')} · ${p.id}</small>${p.mensagem?'<br><em>“'+cpEsc(p.mensagem)+'”</em>':''}</td>
 <td>${p.itens.map(it=>cpEsc(it.nome)+(it.qtd>1?' × '+it.qtd:'')).join('<br>')}</td><td><strong>${cpBRL(p.total)}</strong></td>
-<td>${p.presenca==='sim'?'Vai'+(p.acompanhantes?' +'+p.acompanhantes:''):'Não vai'}</td>
+<td>${p.presenca==='sim'?(p.quemVai&&p.quemVai.length?'Vai: '+p.quemVai.map(cpEsc).join(', '):'Vai'+(p.acompanhantes?' +'+p.acompanhantes:'')):'Não vai'}</td>
 <td><span class="tag ${p.status==='confirmado'?'ok':'pend'}">${p.status==='confirmado'?'Confirmado':'Aguardando Pix'}</span></td>
 <td>${p.status==='confirmado'?'<button class="btn pequeno linha" onclick="alternar('+i+')">Desfazer</button>':'<button class="btn pequeno ouro" onclick="alternar('+i+')">Confirmar Pix</button>'}</td></tr>`).join('')
 :'<tr><td colspan="6">Nenhum presente ainda.</td></tr>')+'</table>'+
 '<p class="aviso" style="margin-top:14px">Confira o Pix na conta e toque em “Confirmar Pix”: o presente e a presença ficam confirmados juntos.</p>';
+const convs=dados.convidados||[],totalPessoas=convs.reduce((s,cv)=>s+1+(cv.acompanhantes||[]).length,0);
+$('aba-convidados').innerHTML='<div class="card"><h3>'+(editandoConvidado>=0?'Editar convite':'Novo convite')+'</h3>'+
+'<p style="color:#6d6455">Vocês definem quem vem: o convidado principal e os acompanhantes, todos nomeados. Na página, o convidado só confirma entre esses nomes quem vai — não escolhe quantos leva.</p><div class="grid2">'+
+'<div><label>Convidado principal</label><input id="cvNome" placeholder="Ex.: Mariana Souza" value="'+(editandoConvidado>=0?cpEsc(convs[editandoConvidado].nome):'')+'"></div>'+
+'<div><label>Acompanhantes nomeados (um por linha)</label><textarea id="cvAcomp" rows="3" placeholder="Ex.: Rafael Souza">'+(editandoConvidado>=0?cpEsc((convs[editandoConvidado].acompanhantes||[]).join('\n')):'')+'</textarea></div></div>'+
+'<button class="btn ouro" style="margin-top:16px" onclick="salvarConvidado()">'+(editandoConvidado>=0?'Salvar convite':'Adicionar à lista')+'</button>'+
+(editandoConvidado>=0?' <button class="btn linha" style="margin-top:16px" onclick="editandoConvidado=-1;render();aba(\'convidados\',document.querySelector(\'[data-aba=convidados]\'))">Cancelar</button>':'')+'</div>'+
+'<p class="aviso" style="margin-top:14px">'+convs.length+' convite(s) · '+totalPessoas+' pessoa(s) na lista.</p>'+
+'<table style="margin-top:14px"><tr><th>Convidado</th><th>Acompanhantes definidos</th><th>Confirmação</th><th></th></tr>'+
+(convs.length?convs.map((cv,i)=>{const cf=cv.confirmacao;
+return `<tr><td><strong>${cpEsc(cv.nome)}</strong></td>
+<td>${cv.acompanhantes&&cv.acompanhantes.length?cv.acompanhantes.map(cpEsc).join('<br>'):'<small>Sem acompanhantes</small>'}</td>
+<td>${!cf?'<span class="tag pend">Aguardando</span>':cf.presenca==='sim'?'<span class="tag ok">Vai</span><br><small>'+cf.quemVai.map(cpEsc).join(', ')+'</small>':'<span class="tag pend">Não vai</span>'}</td>
+<td style="white-space:nowrap"><button class="btn pequeno linha" onclick="editarConvidado(${i})">Editar</button>
+<button class="btn pequeno linha" onclick="excluirConvidado(${i})">Excluir</button></td></tr>`}).join('')
+:'<tr><td colspan="4">Nenhum convidado na lista ainda.</td></tr>')+'</table>';
 $('aba-presentes').innerHTML='<div class="card"><h3>Novo presente</h3><div class="grid2">'+
 '<div><label>Nome</label><input id="npNome"></div><div><label>Categoria</label><input id="npCat" value="Casa nova"></div>'+
 '<div><label>Valor total (R$)</label><input id="npValor" type="number" min="0"></div><div><label>Número de cotas</label><input id="npCotas" type="number" min="1" value="10"></div>'+
@@ -72,6 +90,21 @@ campo('pixCidade','Cidade do Pix (sem acento)',c.pixCidade)+campo('prazoRsvp','P
 '</div><button class="btn ouro" style="margin-top:18px" onclick="salvarConfig()">Salvar</button></div>'}
 function campo(k,rot,v){return '<div><label>'+rot+'</label><input id="cf-'+k+'" value="'+cpEsc(v)+'"></div>'}
 function alternar(i){dados.pedidos[i].status=dados.pedidos[i].status==='confirmado'?'aguardando':'confirmado';cpSave(dados);render()}
+function salvarConvidado(){const nome=$('cvNome').value.trim();if(!nome)return alert('Dê o nome do convidado principal.');
+const acompanhantes=$('cvAcomp').value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
+if(!Array.isArray(dados.convidados))dados.convidados=[];
+if(editandoConvidado>=0){const cv=dados.convidados[editandoConvidado];cv.nome=nome;cv.acompanhantes=acompanhantes;
+ /* confirmacao antiga so vale para nomes que continuam no convite */
+ if(cv.confirmacao){cv.confirmacao.quemVai=(cv.confirmacao.quemVai||[]).filter(n=>[nome,...acompanhantes].includes(n));
+ cv.confirmacao.presenca=cv.confirmacao.quemVai.length?'sim':'nao'}
+ editandoConvidado=-1}
+else dados.convidados.push({id:'cv'+Date.now(),nome,acompanhantes,confirmacao:null});
+cpSave(dados);render();aba('convidados',document.querySelector('[data-aba=convidados]'))}
+function editarConvidado(i){editandoConvidado=i;render();aba('convidados',document.querySelector('[data-aba=convidados]'));
+document.getElementById('cvNome').focus()}
+function excluirConvidado(i){if(!confirm('Excluir o convite de “'+dados.convidados[i].nome+'” da lista?'))return;
+dados.convidados.splice(i,1);if(editandoConvidado===i)editandoConvidado=-1;
+cpSave(dados);render();aba('convidados',document.querySelector('[data-aba=convidados]'))}
 function novoPresente(){const nome=$('npNome').value.trim();if(!nome)return alert('Dê um nome ao presente.');
 dados.presentes.unshift({id:'p'+Date.now(),nome,categoria:$('npCat').value||'Presentes',valor:+$('npValor').value||0,cotas:+$('npCotas').value||1,recebidas:0,
 img:$('npImg').value||'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=80',desc:$('npDesc').value});

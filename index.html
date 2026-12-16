@@ -58,7 +58,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script src="assets/dados.js"></script>
 <script>
-let dados=cpLoad(), carrinho={}, filtro='Todos';
+let dados=cpLoad(), carrinho={}, filtro='Todos', conviteSelecionado=null;
 const $=id=>document.getElementById(id);
 const cota=p=>p.cotas?Math.round(p.valor/p.cotas):0;
 function fmtData(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
@@ -102,24 +102,44 @@ $('gavetaRodape').innerHTML=itens.length?`<div class="total"><span>Total</span><
 <button class="btn ouro" style="width:100%" onclick="telaDados()">Confirmar presença e pagar</button>
 <button class="btn linha" style="width:100%;margin-top:9px" onclick="fecharTudo()">Continuar escolhendo</button>`:
 '<button class="btn" style="width:100%" onclick="fecharTudo()">Ver presentes</button>'}
-function telaDados(){$('gavetaTitulo').textContent='Sua confirmação';
+const normalizar=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function telaDados(){conviteSelecionado=null;$('gavetaTitulo').textContent='Sua confirmação';
 $('gavetaCorpo').innerHTML=`
-<label>Seu nome completo</label><input id="fNome" placeholder="Como está no convite">
+<label>Seu nome, como está no convite</label>
+<div class="busca-convite"><input id="fNome" placeholder="Digite seu nome" oninput="conviteSelecionado=null;$('conviteResultado').innerHTML=''">
+<button class="btn pequeno" onclick="buscarConvite()">Buscar meu convite</button></div>
+<div id="conviteResultado"></div>
 <label>WhatsApp</label><input id="fWhats" inputmode="tel" placeholder="(83) 99999-9999">
-<label>Você vai ao casamento?</label>
-<div class="radio-linha"><label><input type="radio" name="pres" value="sim" checked>Sim, vou!</label>
-<label><input type="radio" name="pres" value="nao">Não poderei ir</label></div>
-<label>Acompanhantes (além de você)</label><select id="fAcomp"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
 <label>Mensagem para os noivos</label><textarea id="fMsg" rows="3" placeholder="Escreva com carinho..."></textarea>
-<p class="aviso" style="margin-top:16px">Ao pagar o presente via Pix, sua presença fica registrada para os noivos.</p>`;
+<p class="aviso" style="margin-top:16px">Os acompanhantes já vêm definidos pelos noivos no convite. Você só confirma, entre os nomes do seu convite, quem vai. Ao pagar o presente via Pix, a confirmação fica registrada.</p>`;
 $('gavetaRodape').innerHTML=`<div class="total"><span>Total do presente</span><span>${cpBRL(totalCarrinho())}</span></div>
 <button class="btn ouro" style="width:100%" onclick="gerarPix()">Gerar Pix</button>`}
-function gerarPix(){const nome=$('fNome').value.trim();if(!nome){alert('Conta pra gente seu nome.');return}
+function buscarConvite(){const q=normalizar($('fNome').value),box=$('conviteResultado');
+if(q.length<3){box.innerHTML='<p class="aviso" style="margin-top:12px">Digite pelo menos o começo do seu nome para acharmos seu convite.</p>';return}
+const achados=(dados.convidados||[]).filter(cv=>[cv.nome,...(cv.acompanhantes||[])].some(n=>normalizar(n).includes(q)));
+if(!achados.length){box.innerHTML='<p class="aviso" style="margin-top:12px">Não achamos esse nome na lista de convidados. Confere a escrita como está no convite — se continuar sem achar, fala com os noivos.</p>';return}
+box.innerHTML='<p style="font-size:13px;font-weight:700;margin:14px 0 2px">É este o seu convite?</p>'+achados.map(cv=>
+`<button class="convite-opcao" onclick="selecionarConvite('${cv.id}')">${cpEsc(cv.nome)}<small>${cv.acompanhantes&&cv.acompanhantes.length?'Acompanhantes: '+cv.acompanhantes.map(cpEsc).join(', '):'Sem acompanhantes'}</small></button>`).join('')}
+function selecionarConvite(id){conviteSelecionado=(dados.convidados||[]).find(cv=>cv.id===id);if(!conviteSelecionado)return;
+const nomes=[conviteSelecionado.nome,...(conviteSelecionado.acompanhantes||[])];
+const jaConfirmados=conviteSelecionado.confirmacao&&conviteSelecionado.confirmacao.quemVai;
+$('conviteResultado').innerHTML=`<div class="quem-vai"><h4>Convite de ${cpEsc(conviteSelecionado.nome)}</h4>
+<p>Marque quem vai ao casamento. Quem não for, deixe desmarcado.</p>
+${nomes.map((n,i)=>`<label><input type="checkbox" class="quem-vai-check" value="${cpEsc(n)}" ${(jaConfirmados?jaConfirmados.includes(n):i===0)?'checked':''}>${cpEsc(n)}${i===0?' <small style="color:#8a7f6a">(convidado principal)</small>':''}</label>`).join('')}
+</div>`}
+function quemVaiSelecionados(){return [...document.querySelectorAll('.quem-vai-check:checked')].map(c=>c.value)}
+function gerarPix(){if(!conviteSelecionado){alert('Primeiro busca seu convite pelo nome e confirma quem vai.');return}
+const quemVai=quemVaiSelecionados();
+if(!quemVai.length&&!confirm('Ninguém do seu convite vai ao casamento? Se for isso mesmo, confirma aqui.'))return;
 const id='AP-'+Math.floor(1000+Math.random()*9000);
-const pedido={id,nome,whats:$('fWhats').value.trim(),presenca:document.querySelector('input[name=pres]:checked').value,
-acompanhantes:+$('fAcomp').value,mensagem:$('fMsg').value.trim(),status:'aguardando',criadoEm:new Date().toISOString(),
+const pedido={id,conviteId:conviteSelecionado.id,nome:conviteSelecionado.nome,identificadoPor:$('fNome').value.trim(),
+whats:$('fWhats').value.trim(),presenca:quemVai.length?'sim':'nao',quemVai,
+acompanhantes:quemVai.filter(n=>n!==conviteSelecionado.nome).length,
+mensagem:$('fMsg').value.trim(),status:'aguardando',criadoEm:new Date().toISOString(),
 itens:Object.entries(carrinho).map(([pid,q])=>{const p=dados.presentes.find(x=>x.id===pid);return{nome:p.nome,qtd:p.valor===0?1:q,valor:p.valor===0?q:q*cota(p)}}),
 total:totalCarrinho()};
+const cv=dados.convidados.find(x=>x.id===conviteSelecionado.id);
+if(cv)cv.confirmacao={presenca:pedido.presenca,quemVai,pedidoId:id,atualizadoEm:pedido.criadoEm};
 dados.pedidos.unshift(pedido);cpSave(dados);
 const c=dados.config,payload=cpPixPayload(c.pixChave,c.pixNome,c.pixCidade,pedido.total,id.replace('-',''));
 $('gavetaTitulo').textContent='Pague via Pix';
@@ -133,7 +153,7 @@ function copiarPix(){navigator.clipboard&&navigator.clipboard.writeText($('codig
 function jaPaguei(){const p=window._pedidoAtual;carrinho={};atualizarSelo();
 $('gavetaTitulo').textContent='Obrigado!';
 $('gavetaCorpo').innerHTML=`<div class="sucesso"><div class="icone">♥</div><h3 style="font-size:34px">Presente registrado, ${cpEsc(p.nome.split(' ')[0])}!</h3>
-<p style="color:#6d6455">${p.presenca==='sim'?'Sua presença está confirmada para o grande dia.':'Sentiremos sua falta — obrigado pelo carinho.'}<br>Os noivos confirmam o recebimento no painel deles. Pedido <strong>${p.id}</strong>.</p></div>`;
+<p style="color:#6d6455">${p.presenca==='sim'?'Presença confirmada: <strong>'+p.quemVai.map(cpEsc).join(', ')+'</strong>.':'Sentiremos sua falta — obrigado pelo carinho.'}<br>Os noivos confirmam o recebimento no painel deles. Pedido <strong>${p.id}</strong>.</p></div>`;
 $('gavetaRodape').innerHTML='<button class="btn" style="width:100%" onclick="fecharTudo()">Voltar à página</button>'}
 renderTopo();contagem();setInterval(contagem,1000);renderFiltros();renderPresentes();atualizarSelo();
 </script></body></html>
