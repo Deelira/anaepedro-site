@@ -1,0 +1,139 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ana e Pedro · Nosso casamento</title><meta name="description" content="Confirme sua presença e presenteie Ana e Pedro.">
+<link rel="stylesheet" href="assets/estilo.css"></head><body>
+<header class="topo"><div class="wrap topo-in">
+<a class="marca" href="#" style="text-decoration:none">Ana <b>&amp;</b> Pedro</a>
+<nav><a href="#historia">Nossa história</a><a href="#detalhes">O grande dia</a><a href="#presentes">Presentes</a>
+<button class="btn pequeno carrinho-btn" onclick="abrirCarrinho()">Meu presente <span class="selo oculto" id="selo">0</span></button></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<p class="pre">Vamos nos casar</p>
+<h1>Ana <em>&amp;</em> Pedro</h1>
+<p class="data" id="heroData"></p>
+<div class="contagem" id="contagem"></div>
+<div class="hero-acoes"><a class="btn ouro" href="#presentes">Confirmar presença e presentear</a><a class="btn linha" style="color:#fff;border-color:#fff" href="#detalhes">Ver detalhes</a></div>
+</div></section>
+
+<section class="secao" id="historia"><div class="wrap historia">
+<img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80" alt="Ana e Pedro">
+<div><p class="kicker" style="text-align:left">Nossa história</p><h3>Do primeiro café ao “sim”</h3>
+<p>Nos conhecemos num café no centro da cidade, numa tarde que era para durar meia hora e durou o resto do dia. Desde então, foram viagens, risadas, planos e a certeza de que a vida fica melhor quando é dividida.</p>
+<p>Agora queremos celebrar esse novo capítulo com as pessoas que fazem parte da nossa história. Sua presença é o que mais importa para nós.</p></div>
+</div></section>
+
+<section class="secao alt" id="detalhes"><div class="wrap">
+<p class="kicker">O grande dia</p><h2 class="titulo">Tudo o que você precisa saber</h2>
+<div class="detalhes">
+<div class="card"><h3>Cerimônia e festa</h3><p id="detLocal"></p></div>
+<div class="card"><h3>Traje</h3><p>Esporte fino. Queremos você confortável para celebrar e dançar com a gente.</p></div>
+<div class="card"><h3>Confirmação</h3><p id="detPrazo"></p></div>
+</div></div></section>
+
+<section class="secao" id="presentes"><div class="wrap">
+<p class="kicker">Lista de presentes</p><h2 class="titulo">Presenteie com carinho</h2>
+<p class="sub">Escolha um presente ou uma cota dele. O valor vai direto para nós via Pix, sem taxa de plataforma — e sua presença fica confirmada na mesma hora.</p>
+<div class="filtros" id="filtros"></div>
+<div class="grade" id="grade"></div>
+</div></section>
+
+<section class="secao alt"><div class="wrap">
+<p class="kicker">Como funciona</p><h2 class="titulo">Simples, do seu celular</h2>
+<div class="passos">
+<div class="card"><div class="n">1</div><h3>Escolha o presente</h3><p>Um item inteiro, uma cota ou o valor que quiser.</p></div>
+<div class="card"><div class="n">2</div><h3>Pague via Pix</h3><p>QR Code ou copia e cola, direto para a nossa chave.</p></div>
+<div class="card"><div class="n">3</div><h3>Presença confirmada</h3><p>Recebemos seu presente, sua mensagem e sua confirmação.</p></div>
+</div></div></section>
+
+<footer class="rodape"><div class="wrap"><h2>Ana <span style="color:#e8cf9a">&amp;</span> Pedro</h2>
+<p>Mal podemos esperar para celebrar com você.</p><small>Página criada por Alisson Lira</small></div></footer>
+
+<div class="fundo" id="fundo" onclick="fecharTudo()"></div>
+<aside class="gaveta" id="gaveta" aria-label="Carrinho e confirmação">
+<header><h3 id="gavetaTitulo">Meu presente</h3><button class="fechar" onclick="fecharTudo()">×</button></header>
+<div class="gaveta-corpo" id="gavetaCorpo"></div>
+<footer id="gavetaRodape"></footer>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="assets/dados.js"></script>
+<script>
+let dados=cpLoad(), carrinho={}, filtro='Todos';
+const $=id=>document.getElementById(id);
+const cota=p=>p.cotas?Math.round(p.valor/p.cotas):0;
+function fmtData(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function numeros(t){return t.replace(/\d+/g,m=>'<span class="num">'+m+'</span>')}
+function renderTopo(){const c=dados.config;$('heroData').innerHTML=numeros(fmtData(c.data))+'<br>'+cpEsc(c.local)+' · '+cpEsc(c.cidade);
+$('detLocal').innerHTML='<strong>'+numeros(fmtData(c.data))+'</strong><br>'+cpEsc(c.local)+'<br>'+cpEsc(c.endereco);
+$('detPrazo').innerHTML='Confirme até <strong>'+numeros(cpEsc(c.prazoRsvp))+'</strong> escolhendo um presente aqui na página.'}
+function contagem(){const alvo=new Date(dados.config.data),agora=new Date();let s=Math.max(0,Math.floor((alvo-agora)/1000));
+const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),seg=s%60;
+$('contagem').innerHTML=[[d,'dias'],[h,'horas'],[m,'min'],[seg,'seg']].map(x=>'<div><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('')}
+function renderFiltros(){const cats=['Todos',...new Set(dados.presentes.map(p=>p.categoria))];
+$('filtros').innerHTML=cats.map(c=>'<button class="chip '+(c===filtro?'ativo':'')+'" onclick="filtro=\''+c+'\';renderFiltros();renderPresentes()">'+c+'</button>').join('')}
+function renderPresentes(){$('grade').innerHTML=dados.presentes.filter(p=>filtro==='Todos'||p.categoria===filtro).map(p=>{
+const livre=p.valor===0, pct=p.cotas?Math.min(100,Math.round(p.recebidas/p.cotas*100)):0, esgotado=p.cotas&&p.recebidas>=p.cotas;
+return `<article class="presente"><img src="${cpEsc(p.img)}" alt="${cpEsc(p.nome)}" loading="lazy"><div class="presente-corpo">
+<h3>${numeros(cpEsc(p.nome))}</h3><p class="desc">${cpEsc(p.desc)}</p>
+${livre?'<div class="preco">Você escolhe<small>qualquer valor, com carinho</small></div>':
+`<div class="preco">${cpBRL(cota(p))} <small>a cota · presente de ${cpBRL(p.valor)}</small></div>
+<div class="barra"><i style="width:${pct}%"></i></div><div class="cotas">${p.recebidas} de ${p.cotas} cotas presenteadas</div>`}
+<button class="btn ${esgotado?'linha':''}" ${esgotado?'disabled':''} onclick="adicionar('${p.id}')">${esgotado?'Já presenteado':'Presentear'}</button>
+</div></article>`}).join('')}
+function totalCarrinho(){return Object.entries(carrinho).reduce((s,[id,q])=>{const p=dados.presentes.find(x=>x.id===id);return s+(p.valor===0?q:q*cota(p))},0)}
+function qtdCarrinho(){return Object.keys(carrinho).length}
+function atualizarSelo(){const q=qtdCarrinho();$('selo').textContent=q;$('selo').classList.toggle('oculto',!q)}
+function adicionar(id){const p=dados.presentes.find(x=>x.id===id);
+if(p.valor===0){const v=prompt('Qual valor você quer presentear? (R$)','100');if(!v)return;const n=parseFloat(String(v).replace(',','.'));if(!(n>0))return;carrinho[id]=(carrinho[id]||0)+n}
+else carrinho[id]=(carrinho[id]||0)+1;
+atualizarSelo();abrirCarrinho()}
+function mudarQtd(id,d){const p=dados.presentes.find(x=>x.id===id);
+if(p.valor===0){delete carrinho[id]}else{carrinho[id]=(carrinho[id]||0)+d;if(carrinho[id]<=0)delete carrinho[id]}
+atualizarSelo();telaCarrinho()}
+function abrirCarrinho(){$('fundo').classList.add('aberto');$('gaveta').classList.add('aberta');telaCarrinho()}
+function fecharTudo(){$('fundo').classList.remove('aberto');$('gaveta').classList.remove('aberta')}
+function telaCarrinho(){$('gavetaTitulo').textContent='Meu presente';
+const itens=Object.entries(carrinho);
+$('gavetaCorpo').innerHTML=itens.length?itens.map(([id,q])=>{const p=dados.presentes.find(x=>x.id===id);const v=p.valor===0?q:q*cota(p);
+return `<div class="item"><img src="${cpEsc(p.img)}"><div style="flex:1"><h4>${cpEsc(p.nome)}</h4><p>${p.valor===0?'Valor livre':q+' cota(s) de '+cpBRL(cota(p))}</p>
+<div class="qtd">${p.valor===0?'':'<button onclick="mudarQtd(\''+id+'\',-1)">−</button><strong>'+q+'</strong><button onclick="mudarQtd(\''+id+'\',1)">+</button>'}<button onclick="mudarQtd(\''+id+'\',-999)" style="width:auto;border-radius:99px;padding:0 10px;font-size:12px">remover</button></div></div><strong>${cpBRL(v)}</strong></div>`}).join('')
+:'<p style="color:#6d6455;text-align:center;padding:30px 0">Você ainda não escolheu um presente.</p>';
+$('gavetaRodape').innerHTML=itens.length?`<div class="total"><span>Total</span><span>${cpBRL(totalCarrinho())}</span></div>
+<button class="btn ouro" style="width:100%" onclick="telaDados()">Confirmar presença e pagar</button>
+<button class="btn linha" style="width:100%;margin-top:9px" onclick="fecharTudo()">Continuar escolhendo</button>`:
+'<button class="btn" style="width:100%" onclick="fecharTudo()">Ver presentes</button>'}
+function telaDados(){$('gavetaTitulo').textContent='Sua confirmação';
+$('gavetaCorpo').innerHTML=`
+<label>Seu nome completo</label><input id="fNome" placeholder="Como está no convite">
+<label>WhatsApp</label><input id="fWhats" inputmode="tel" placeholder="(83) 99999-9999">
+<label>Você vai ao casamento?</label>
+<div class="radio-linha"><label><input type="radio" name="pres" value="sim" checked>Sim, vou!</label>
+<label><input type="radio" name="pres" value="nao">Não poderei ir</label></div>
+<label>Acompanhantes (além de você)</label><select id="fAcomp"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<label>Mensagem para os noivos</label><textarea id="fMsg" rows="3" placeholder="Escreva com carinho..."></textarea>
+<p class="aviso" style="margin-top:16px">Ao pagar o presente via Pix, sua presença fica registrada para os noivos.</p>`;
+$('gavetaRodape').innerHTML=`<div class="total"><span>Total do presente</span><span>${cpBRL(totalCarrinho())}</span></div>
+<button class="btn ouro" style="width:100%" onclick="gerarPix()">Gerar Pix</button>`}
+function gerarPix(){const nome=$('fNome').value.trim();if(!nome){alert('Conta pra gente seu nome.');return}
+const id='AP-'+Math.floor(1000+Math.random()*9000);
+const pedido={id,nome,whats:$('fWhats').value.trim(),presenca:document.querySelector('input[name=pres]:checked').value,
+acompanhantes:+$('fAcomp').value,mensagem:$('fMsg').value.trim(),status:'aguardando',criadoEm:new Date().toISOString(),
+itens:Object.entries(carrinho).map(([pid,q])=>{const p=dados.presentes.find(x=>x.id===pid);return{nome:p.nome,qtd:p.valor===0?1:q,valor:p.valor===0?q:q*cota(p)}}),
+total:totalCarrinho()};
+dados.pedidos.unshift(pedido);cpSave(dados);
+const c=dados.config,payload=cpPixPayload(c.pixChave,c.pixNome,c.pixCidade,pedido.total,id.replace('-',''));
+$('gavetaTitulo').textContent='Pague via Pix';
+$('gavetaCorpo').innerHTML=`<div class="pix"><p>Presente de <strong>${cpBRL(pedido.total)}</strong> para ${cpEsc(c.noiva)} e ${cpEsc(c.noivo)}.<br>Aponte a câmera do seu banco:</p>
+<canvas id="qr"></canvas><p style="font-size:13px;color:#6d6455">Chave Pix: <strong>${cpEsc(c.pixChave)}</strong></p>
+<div class="codigo" id="codigoPix">${payload}</div>
+<button class="btn linha pequeno" style="margin-top:12px" onclick="copiarPix()">Copiar código Pix</button></div>`;
+$('gavetaRodape').innerHTML='<button class="btn ouro" style="width:100%" onclick="jaPaguei()">Já paguei</button>';
+if(window.QRCode)QRCode.toCanvas($('qr'),payload,{width:230,margin:1});window._pedidoAtual=pedido}
+function copiarPix(){navigator.clipboard&&navigator.clipboard.writeText($('codigoPix').textContent);event.target.textContent='Código copiado'}
+function jaPaguei(){const p=window._pedidoAtual;carrinho={};atualizarSelo();
+$('gavetaTitulo').textContent='Obrigado!';
+$('gavetaCorpo').innerHTML=`<div class="sucesso"><div class="icone">♥</div><h3 style="font-size:34px">Presente registrado, ${cpEsc(p.nome.split(' ')[0])}!</h3>
+<p style="color:#6d6455">${p.presenca==='sim'?'Sua presença está confirmada para o grande dia.':'Sentiremos sua falta — obrigado pelo carinho.'}<br>Os noivos confirmam o recebimento no painel deles. Pedido <strong>${p.id}</strong>.</p></div>`;
+$('gavetaRodape').innerHTML='<button class="btn" style="width:100%" onclick="fecharTudo()">Voltar à página</button>'}
+renderTopo();contagem();setInterval(contagem,1000);renderFiltros();renderPresentes();atualizarSelo();
+</script></body></html>

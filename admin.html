@@ -1,0 +1,83 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel dos noivos</title><link rel="stylesheet" href="assets/estilo.css">
+<style>
+body{background:#f4efe4}.adm{width:min(1080px,94%);margin:auto;padding:34px 0 70px}
+.adm h1{font-size:46px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.stat{background:#fff;border:1px solid #e9dfcd;border-radius:20px;padding:20px}.stat strong{font-size:30px;display:block;color:#44513c}.stat span{color:#8a7f6a;font-size:13px;font-weight:600}
+.abas{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #f0e7d4;font-size:14px;vertical-align:top}
+th{background:#44513c;color:#fff}
+.tag{border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800}
+.tag.ok{background:#e3efda;color:#3d5a2e}.tag.pend{background:#f7e8c3;color:#7a5b12}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.login{max-width:400px;margin:12vh auto;background:#fff;border:1px solid #e9dfcd;border-radius:26px;padding:34px;text-align:center}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}table{display:block;overflow:auto}}
+</style></head><body>
+<div id="login" class="login oculto"><h1 style="font-size:40px">Painel dos noivos</h1>
+<p style="color:#6d6455">Entre para ver presentes e presenças.</p>
+<label style="text-align:left">Usuário</label><input id="u" autocomplete="username">
+<label style="text-align:left">Senha</label><input id="s" type="password" autocomplete="current-password">
+<button class="btn ouro" style="width:100%;margin-top:20px" onclick="entrar()">Entrar</button>
+<p id="erro" style="color:#b03a2e;font-size:13px"></p></div>
+
+<main id="painel" class="adm oculto">
+<p class="kicker" style="text-align:left">Painel dos noivos</p><h1 id="titulo"></h1>
+<div class="stats" id="stats"></div>
+<div class="abas">
+<button class="chip ativo" data-aba="pedidos" onclick="aba('pedidos',this)">Presentes e presenças</button>
+<button class="chip" data-aba="presentes" onclick="aba('presentes',this)">Editar presentes</button>
+<button class="chip" data-aba="config" onclick="aba('config',this)">Casamento e Pix</button>
+<button class="chip" onclick="sair()">Sair</button></div>
+<section id="aba-pedidos"></section>
+<section id="aba-presentes" class="oculto"></section>
+<section id="aba-config" class="oculto"></section>
+</main>
+<script src="assets/dados.js"></script>
+<script>
+let dados=cpLoad();const $=id=>document.getElementById(id);
+function mostrar(){const logado=sessionStorage.getItem('cp-admin')==='1';
+$('login').classList.toggle('oculto',logado);$('painel').classList.toggle('oculto',!logado);if(logado)render()}
+function entrar(){if($('u').value.trim()==='anaepedro'&&$('s').value==='demo123'){sessionStorage.setItem('cp-admin','1');mostrar()}else $('erro').textContent='Usuário ou senha incorretos.'}
+function sair(){sessionStorage.removeItem('cp-admin');mostrar()}
+function aba(nome,btn){document.querySelectorAll('[data-aba]').forEach(b=>b.classList.toggle('ativo',b===btn));
+['pedidos','presentes','config'].forEach(a=>$('aba-'+a).classList.toggle('oculto',a!==nome))}
+function render(){const c=dados.config;$('titulo').textContent=c.noiva+' & '+c.noivo;
+const conf=dados.pedidos.filter(p=>p.status==='confirmado'),pend=dados.pedidos.filter(p=>p.status!=='confirmado');
+const total=conf.reduce((s,p)=>s+p.total,0),presencas=conf.filter(p=>p.presenca==='sim').reduce((s,p)=>s+1+(p.acompanhantes||0),0);
+$('stats').innerHTML=[[cpBRL(total),'recebido e confirmado'],[conf.length,'presentes confirmados'],[presencas,'presenças confirmadas'],[pend.length,'aguardando confirmação']]
+.map(x=>'<div class="stat"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('');
+$('aba-pedidos').innerHTML='<table><tr><th>Convidado</th><th>Presente</th><th>Valor</th><th>Presença</th><th>Status</th><th></th></tr>'+
+(dados.pedidos.length?dados.pedidos.map((p,i)=>`<tr><td><strong>${cpEsc(p.nome)}</strong><br><small>${cpEsc(p.whats||'')} · ${p.id}</small>${p.mensagem?'<br><em>“'+cpEsc(p.mensagem)+'”</em>':''}</td>
+<td>${p.itens.map(it=>cpEsc(it.nome)+(it.qtd>1?' × '+it.qtd:'')).join('<br>')}</td><td><strong>${cpBRL(p.total)}</strong></td>
+<td>${p.presenca==='sim'?'Vai'+(p.acompanhantes?' +'+p.acompanhantes:''):'Não vai'}</td>
+<td><span class="tag ${p.status==='confirmado'?'ok':'pend'}">${p.status==='confirmado'?'Confirmado':'Aguardando Pix'}</span></td>
+<td>${p.status==='confirmado'?'<button class="btn pequeno linha" onclick="alternar('+i+')">Desfazer</button>':'<button class="btn pequeno ouro" onclick="alternar('+i+')">Confirmar Pix</button>'}</td></tr>`).join('')
+:'<tr><td colspan="6">Nenhum presente ainda.</td></tr>')+'</table>'+
+'<p class="aviso" style="margin-top:14px">Confira o Pix na conta e toque em “Confirmar Pix”: o presente e a presença ficam confirmados juntos.</p>';
+$('aba-presentes').innerHTML='<div class="card"><h3>Novo presente</h3><div class="grid2">'+
+'<div><label>Nome</label><input id="npNome"></div><div><label>Categoria</label><input id="npCat" value="Casa nova"></div>'+
+'<div><label>Valor total (R$)</label><input id="npValor" type="number" min="0"></div><div><label>Número de cotas</label><input id="npCotas" type="number" min="1" value="10"></div>'+
+'<div><label>Foto (link)</label><input id="npImg"></div><div><label>Descrição</label><input id="npDesc"></div></div>'+
+'<button class="btn ouro" style="margin-top:16px" onclick="novoPresente()">Adicionar presente</button></div>'+
+'<table style="margin-top:18px"><tr><th>Presente</th><th>Categoria</th><th>Valor</th><th>Cotas</th><th></th></tr>'+
+dados.presentes.map((p,i)=>`<tr><td><strong>${cpEsc(p.nome)}</strong></td><td>${cpEsc(p.categoria)}</td><td>${p.valor?cpBRL(p.valor):'Livre'}</td><td>${p.cotas?p.recebidas+'/'+p.cotas:'—'}</td>
+<td><button class="btn pequeno linha" onclick="excluirPresente(${i})">Excluir</button></td></tr>`).join('')+'</table>';
+$('aba-config').innerHTML='<div class="card"><h3>Dados do casamento e Pix</h3><div class="grid2">'+
+campo('noiva','Nome da noiva',c.noiva)+campo('noivo','Nome do noivo',c.noivo)+
+'<div><label>Data e hora</label><input id="cf-data" type="datetime-local" value="'+c.data.slice(0,16)+'"></div>'+campo('cidade','Cidade',c.cidade)+
+campo('local','Local',c.local)+campo('endereco','Endereço',c.endereco)+
+campo('pixChave','Chave Pix dos noivos',c.pixChave)+campo('pixNome','Nome no Pix (sem acento)',c.pixNome)+
+campo('pixCidade','Cidade do Pix (sem acento)',c.pixCidade)+campo('prazoRsvp','Prazo de confirmação',c.prazoRsvp)+
+'</div><button class="btn ouro" style="margin-top:18px" onclick="salvarConfig()">Salvar</button></div>'}
+function campo(k,rot,v){return '<div><label>'+rot+'</label><input id="cf-'+k+'" value="'+cpEsc(v)+'"></div>'}
+function alternar(i){dados.pedidos[i].status=dados.pedidos[i].status==='confirmado'?'aguardando':'confirmado';cpSave(dados);render()}
+function novoPresente(){const nome=$('npNome').value.trim();if(!nome)return alert('Dê um nome ao presente.');
+dados.presentes.unshift({id:'p'+Date.now(),nome,categoria:$('npCat').value||'Presentes',valor:+$('npValor').value||0,cotas:+$('npCotas').value||1,recebidas:0,
+img:$('npImg').value||'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=80',desc:$('npDesc').value});
+cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
+function excluirPresente(i){if(!confirm('Excluir “'+dados.presentes[i].nome+'”?'))return;dados.presentes.splice(i,1);cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
+function salvarConfig(){['noiva','noivo','cidade','local','endereco','pixChave','pixNome','pixCidade','prazoRsvp'].forEach(k=>dados.config[k]=$('cf-'+k).value);
+dados.config.data=$('cf-data').value+':00';cpSave(dados);render();aba('config',document.querySelector('[data-aba=config]'));alert('Salvo! A página do casal já está atualizada neste aparelho.')}
+mostrar();
+</script></body></html>
