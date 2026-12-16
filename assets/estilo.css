@@ -91,6 +91,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid #b08a3e55;border-color
 .aviso{background:#f7efdb;border:1px solid #e4d3a8;color:#6d5a25;border-radius:14px;padding:13px 15px;font-size:13px}
 .sucesso{text-align:center;padding:14px 0}
 .sucesso .icone{width:74px;height:74px;border-radius:50%;background:#e7efdd;color:#44513c;display:grid;place-items:center;font-size:36px;margin:0 auto 16px}
+/* convite com acompanhantes nomeados pelos noivos */
+.busca-convite{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
+.busca-convite input{margin:0}
+.convite-opcao{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #ddd0b6;border-radius:14px;padding:13px 15px;margin-top:9px;cursor:pointer;font:600 14px Inter;color:#2e2a24}
+.convite-opcao small{display:block;color:#8a7f6a;font-weight:600;margin-top:2px}
+.convite-opcao:hover{border-color:#b08a3e}
+.quem-vai{border:1.5px solid #ddd0b6;border-radius:16px;padding:6px 15px 13px;margin-top:14px;background:#fff}
+.quem-vai h4{margin:12px 0 4px;font-size:15px}
+.quem-vai p{margin:0 0 8px;color:#8a7f6a;font-size:13px}
+.quem-vai label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0;border-top:1px solid #f0e7d4;font-size:15px;cursor:pointer}
+.quem-vai input{width:20px;height:20px;accent-color:#44513c;flex:none}
 .oculto{display:none!important}
 @media(max-width:820px){nav a:not(.btn){display:none}.historia,.detalhes,.passos{grid-template-columns:1fr}.grade{grid-template-columns:1fr 1fr}.secao{padding:56px 0}}
 @media(max-width:540px){.grade{grid-template-columns:1fr}.contagem div{min-width:64px}.hero h1{font-size:64px}}

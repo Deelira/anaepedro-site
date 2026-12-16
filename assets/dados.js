@@ -15,12 +15,25 @@ const CP_DEFAULT={
   {id:'fotografia',nome:'Álbum de fotografias',categoria:'O grande dia',valor:1200,cotas:12,recebidas:4,img:'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',desc:'As lembranças do dia, guardadas para sempre.'},
   {id:'livre',nome:'Presente livre',categoria:'Contribuição',valor:0,cotas:0,recebidas:0,img:'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=80',desc:'Você escolhe o valor. Todo carinho conta.'}
  ],
+ /* Lista fechada pelos noivos: cada convite ja vem com os acompanhantes
+    nomeados. O convidado nao escolhe quantos leva: so confirma, entre
+    os nomes do convite dele, quem vai. */
+ convidados:[
+  {id:'cv-mariana',nome:'Mariana Souza',acompanhantes:['Rafael Souza'],confirmacao:{presenca:'sim',quemVai:['Mariana Souza','Rafael Souza'],pedidoId:'AP-1001',atualizadoEm:'2026-12-10T14:20:00'}},
+  {id:'cv-carlos',nome:'Carlos Lima',acompanhantes:[],confirmacao:{presenca:'sim',quemVai:['Carlos Lima'],pedidoId:'AP-1002',atualizadoEm:'2026-12-14T19:05:00'}},
+  {id:'cv-juliana',nome:'Juliana Almeida',acompanhantes:['Marcos Almeida','Lia Almeida'],confirmacao:null},
+  {id:'cv-roberto',nome:'Roberto Ferreira',acompanhantes:['Cláudia Ferreira'],confirmacao:null},
+  {id:'cv-beatriz',nome:'Beatriz Santos',acompanhantes:[],confirmacao:null}
+ ],
  pedidos:[
-  {id:'AP-1001',nome:'Mariana Souza',whats:'(83) 99999-0001',presenca:'sim',acompanhantes:1,itens:[{nome:'Jantar romântico na lua de mel',qtd:1,valor:35}],total:35,mensagem:'Que vocês sejam muito felizes!',status:'confirmado',criadoEm:'2026-12-10T14:20:00'},
-  {id:'AP-1002',nome:'Carlos Lima',whats:'(83) 99999-0002',presenca:'sim',acompanhantes:0,itens:[{nome:'Sofá da sala nova',qtd:2,valor:200}],total:200,mensagem:'',status:'aguardando',criadoEm:'2026-12-14T19:05:00'}
+  {id:'AP-1001',conviteId:'cv-mariana',nome:'Mariana Souza',identificadoPor:'Mariana Souza',whats:'(83) 99999-0001',presenca:'sim',quemVai:['Mariana Souza','Rafael Souza'],acompanhantes:1,itens:[{nome:'Jantar romântico na lua de mel',qtd:1,valor:35}],total:35,mensagem:'Que vocês sejam muito felizes!',status:'confirmado',criadoEm:'2026-12-10T14:20:00'},
+  {id:'AP-1002',conviteId:'cv-carlos',nome:'Carlos Lima',identificadoPor:'Carlos Lima',whats:'(83) 99999-0002',presenca:'sim',quemVai:['Carlos Lima'],acompanhantes:0,itens:[{nome:'Sofá da sala nova',qtd:2,valor:200}],total:200,mensagem:'',status:'aguardando',criadoEm:'2026-12-14T19:05:00'}
  ]
 };
-function cpLoad(){try{const r=localStorage.getItem(CP_KEY);if(r)return JSON.parse(r)}catch(e){} return JSON.parse(JSON.stringify(CP_DEFAULT))}
+function cpLoad(){try{const r=localStorage.getItem(CP_KEY);if(r){const d=JSON.parse(r);
+ /* migracao: dados salvos antes da lista de convidados ganham a lista demo */
+ if(!Array.isArray(d.convidados))d.convidados=JSON.parse(JSON.stringify(CP_DEFAULT.convidados));
+ return d}}catch(e){} return JSON.parse(JSON.stringify(CP_DEFAULT))}
 function cpSave(d){localStorage.setItem(CP_KEY,JSON.stringify(d))}
 const cpBRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const cpEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
