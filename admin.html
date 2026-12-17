@@ -163,6 +163,14 @@ function renderAparencia(){
  [['aprovar','Permitir, mas só aparecem depois que aprovarmos'],['aberto','Permitir e publicar na hora'],['desligado','Não permitir recados']]
  .map(([v,n])=>'<option value="'+v+'" '+(c.comentarios===v?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
  '<button class="btn ouro" style="margin-top:20px" onclick="salvarAparencia()">Salvar aparência</button></div>'+
+ '<div class="card" style="margin-top:16px"><h3>Resumo e Live Fotos</h3><p>Escolham as fotos do <strong>Resumo</strong> na página do casal e o link do <strong>Live Fotos</strong> do fotógrafo.</p>'+
+ '<label>Link do Live Fotos</label><input id="ap-liveUrl" value="'+cpEsc(c.liveFotosUrl||'')+'" placeholder="https://.../evento.html?codigo=...">'+
+ '<label>Fotos do Resumo ('+(c.resumoFotos||[]).length+')</label>'+
+ '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">'+
+ (c.resumoFotos||[]).map((f,i)=>'<div style="position:relative"><img src="'+cpEsc(f)+'" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px"><button class="btn pequeno linha" style="position:absolute;top:6px;right:6px;padding:4px 10px" onclick="removerFotoResumo('+i+')">✕</button></div>').join('')+'</div>'+
+ '<label>Adicionar foto por link</label><div style="display:flex;gap:9px"><input id="ap-fotoUrl" placeholder="https://.../foto.jpg" style="flex:1"><button class="btn pequeno" onclick="adicionarFotoResumoUrl()">Adicionar</button></div>'+
+ '<label>Ou enviar do aparelho</label><input type="file" accept="image/*" onchange="adicionarFotoResumoArquivo(this)">'+
+ '<button class="btn ouro" style="margin-top:18px" onclick="salvarResumoLive()">Salvar Resumo e Live Fotos</button></div>'+
  '<div class="card" style="margin-top:16px"><h3>🎙️ Homenagens em áudio (surpresa)</h3><p>Recados de voz que os convidados gravaram ao confirmar presença. Só vocês ouvem aqui — nada aparece na página pública.</p>'+
  (dados.pedidos.filter(p=>p.homenagemAudio).length?dados.pedidos.filter(p=>p.homenagemAudio).map(p=>'<div style="border-top:1px solid #f0e7d4;padding:14px 0"><strong>'+cpEsc(p.nome)+'</strong>'+(p.homenagemDuracao?' <small>· '+p.homenagemDuracao+'s</small>':'')+(p.mensagem?'<p style="margin:6px 0">“'+cpEsc(p.mensagem)+'”</p>':'')+'<audio controls src="'+p.homenagemAudio+'" style="width:100%;max-width:480px;margin-top:6px"></audio></div>').join('')
  :'<p>Nenhuma homenagem em áudio ainda. Elas chegam junto com as confirmações de presença.</p>')+'</div>'+
@@ -182,6 +190,10 @@ function salvarAparencia(){
  cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'));
  alert('Salvo! A página do casal já está com a nova aparência neste aparelho.');
 }
+function salvarResumoLive(){dados.config.liveFotosUrl=$('ap-liveUrl').value.trim();cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'));alert('Salvo! Resumo e Live Fotos atualizados na página do casal.')}
+function adicionarFotoResumoUrl(){const u=$('ap-fotoUrl').value.trim();if(!u)return;dados.config.resumoFotos=dados.config.resumoFotos||[];dados.config.resumoFotos.push(u);cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))}
+function adicionarFotoResumoArquivo(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');const esc=Math.min(1,1000/img.width);cv.width=img.width*esc;cv.height=img.height*esc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);dados.config.resumoFotos=dados.config.resumoFotos||[];dados.config.resumoFotos.push(cv.toDataURL('image/jpeg',.82));cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))};img.src=URL.createObjectURL(f)}
+function removerFotoResumo(i){dados.config.resumoFotos.splice(i,1);cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))}
 function moderarRecado(i,status){dados.comentarios[i].status=status;cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))}
 function excluirRecado(i){if(!confirm('Excluir o recado de “'+dados.comentarios[i].nome+'”?'))return;dados.comentarios.splice(i,1);cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))}
 

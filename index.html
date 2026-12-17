@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="assets/estilo.css"></head><body>
 <header class="topo"><div class="wrap topo-in">
 <a class="marca" href="#" style="text-decoration:none">Ana <b>&amp;</b> Pedro</a>
-<nav><a href="#historia">Nossa história</a><a href="#detalhes">O grande dia</a><a href="#presentes">Presentes</a><a href="#recados" id="navRecados">Recados</a>
+<nav><a href="#historia">Nossa história</a><a href="#detalhes">O grande dia</a><a href="#presentes">Presentes</a><a href="#recados" id="navRecados">Recados</a><a href="#resumo">Fotos</a>
 <button class="btn pequeno carrinho-btn" onclick="abrirCarrinho()">Meu presente <span class="selo oculto" id="selo">0</span></button></nav>
 </div></header>
 
@@ -28,7 +28,26 @@
 <div class="card"><h3>Cerimônia e festa</h3><p id="detLocal"></p></div>
 <div class="card"><h3>Traje</h3><p>Esporte fino. Queremos você confortável para celebrar e dançar com a gente.</p></div>
 <div class="card"><h3>Confirmação</h3><p id="detPrazo"></p></div>
-</div></div></section>
+</div>
+<div class="resumo-live" id="resumo">
+<div><h3>Resumo</h3><div class="resumo-grade" id="resumoGrade"></div></div>
+<div><h3>Live Fotos</h3>
+<div class="live-card"><img id="liveCapa" alt="Fotos ao vivo do casamento">
+<div class="live-corpo"><p>As fotos do grande dia, em tempo real. Toque para ver e baixar as suas — com a marca do fotógrafo.</p>
+<a class="btn ouro" id="liveLink" target="_blank" rel="noopener">Acessar o Live Fotos</a></div></div>
+</div></div>
+</div></section>
+
+<section class="secao" id="recados"><div class="wrap">
+<p class="kicker">Mural de recados</p><h2 class="titulo">Deixe seu carinho</h2>
+<p class="sub">Uma mensagem para os noivos, para guardar para sempre.</p>
+<div class="recados" id="listaRecados"></div>
+<form class="form-recado" id="formRecado">
+<label>Seu nome</label><input id="recNome" maxlength="60" required placeholder="Como os noivos te conhecem">
+<label>Sua mensagem</label><textarea id="recTexto" rows="3" maxlength="400" required placeholder="Escreva com carinho…"></textarea>
+<button class="btn ouro" style="width:100%;margin-top:18px">Enviar recado</button>
+<p class="aviso oculto" id="recAviso" style="margin-top:14px"></p>
+</form></div></section>
 
 <section class="secao" id="presentes"><div class="wrap">
 <p class="kicker">Lista de presentes</p><h2 class="titulo">Presenteie com carinho</h2>
@@ -45,16 +64,6 @@
 <div class="card"><div class="n">3</div><h3>Presença confirmada</h3><p>Recebemos seu presente, sua mensagem e sua confirmação.</p></div>
 </div></div></section>
 
-<section class="secao" id="recados"><div class="wrap">
-<p class="kicker">Mural de recados</p><h2 class="titulo">Deixe seu carinho</h2>
-<p class="sub">Uma mensagem para os noivos, para guardar para sempre.</p>
-<div class="recados" id="listaRecados"></div>
-<form class="form-recado" id="formRecado">
-<label>Seu nome</label><input id="recNome" maxlength="60" required placeholder="Como os noivos te conhecem">
-<label>Sua mensagem</label><textarea id="recTexto" rows="3" maxlength="400" required placeholder="Escreva com carinho…"></textarea>
-<button class="btn ouro" style="width:100%;margin-top:18px">Enviar recado</button>
-<p class="aviso oculto" id="recAviso" style="margin-top:14px"></p>
-</form></div></section>
 
 <footer class="rodape"><div class="wrap"><h2>Ana <span style="color:#e8cf9a">&amp;</span> Pedro</h2>
 <p>Mal podemos esperar para celebrar com você.</p><small>Página criada por Alisson Lira</small></div></footer>
@@ -92,6 +101,15 @@ document.getElementById('formRecado').addEventListener('submit',function(ev){
  const av=$('recAviso');av.classList.remove('oculto');
  av.textContent=modo==='aberto'?'Recado publicado. Obrigado pelo carinho!':'Recado enviado! Ele aparece aqui depois que os noivos aprovarem.';
 });
+function renderResumoLive(){
+ const fotos=dados.config.resumoFotos||[];
+ $('resumoGrade').innerHTML=fotos.map(f=>'<img src="'+cpEsc(f)+'" alt="Foto do casamento" loading="lazy" onclick="window.open(this.src,\'_blank\')">').join('')
+ ||'<p class="sub">As fotos escolhidas pelos noivos aparecem aqui.</p>';
+ $('liveCapa').src=fotos[0]||'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80';
+ const url=dados.config.liveFotosUrl||'';
+ $('liveLink').href=url||'#';
+ if(!url)$('liveLink').textContent='Live Fotos em breve';
+}
 function renderTopo(){const c=dados.config;$('heroData').innerHTML=numeros(fmtData(c.data))+'<br>'+cpEsc(c.local)+' · '+cpEsc(c.cidade);
 $('detLocal').innerHTML='<strong>'+numeros(fmtData(c.data))+'</strong><br>'+cpEsc(c.local)+'<br>'+cpEsc(c.endereco);
 $('detPrazo').innerHTML='Confirme até <strong>'+numeros(cpEsc(c.prazoRsvp))+'</strong> escolhendo um presente aqui na página.'}
@@ -224,7 +242,7 @@ $('gavetaTitulo').textContent='Obrigado!';
 $('gavetaCorpo').innerHTML=`<div class="sucesso"><div class="icone">♥</div><h3 style="font-size:34px">Presente registrado, ${cpEsc(p.nome.split(' ')[0])}!</h3>
 <p style="color:#6d6455">${p.presenca==='sim'?'Presença confirmada: <strong>'+p.quemVai.map(cpEsc).join(', ')+'</strong>.':'Sentiremos sua falta — obrigado pelo carinho.'}<br>Os noivos confirmam o recebimento no painel deles. Pedido <strong>${p.id}</strong>.</p></div>`;
 $('gavetaRodape').innerHTML='<button class="btn" style="width:100%" onclick="fecharTudo()">Voltar à página</button>'}
-cpAplicarTema(dados.config);renderTopo();renderRecados();contagem();setInterval(contagem,1000);renderFiltros();renderPresentes();atualizarSelo();
+cpAplicarTema(dados.config);renderTopo();renderRecados();renderResumoLive();contagem();setInterval(contagem,1000);renderFiltros();renderPresentes();atualizarSelo();
 </script><script data-metrica-sistema="casamento">
 (function(){var S="casamento",U="https://xlwtwfnfkpsuktjhlraf.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
 window.metricaSistema=function(t){try{fetch(U+"/rest/v1/rpc/registrar_metrica_sistema",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_sistema:S,p_tipo:t}),keepalive:true}).catch(function(){})}catch(e){}};
