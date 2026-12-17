@@ -37,7 +37,7 @@ th{background:#44513c;color:#fff}
 </main>
 <script src="assets/dados.js"></script>
 <script>
-let dados=cpLoad(),editandoConvidado=-1;const $=id=>document.getElementById(id);
+let dados=cpLoad(),editandoConvidado=-1,editandoPresente=-1,fotoPresente='';const $=id=>document.getElementById(id);
 function mostrar(){const logado=sessionStorage.getItem('cp-admin')==='1';
 $('login').classList.toggle('oculto',logado);$('painel').classList.toggle('oculto',!logado);if(logado)render()}
 function entrar(){if($('u').value.trim()==='anaepedro'&&$('s').value==='demo123'){sessionStorage.setItem('cp-admin','1');mostrar()}else $('erro').textContent='Usuário ou senha incorretos.'}
@@ -73,14 +73,15 @@ return `<tr><td><strong>${cpEsc(cv.nome)}</strong></td>
 <td style="white-space:nowrap"><button class="btn pequeno linha" onclick="editarConvidado(${i})">Editar</button>
 <button class="btn pequeno linha" onclick="excluirConvidado(${i})">Excluir</button></td></tr>`}).join('')
 :'<tr><td colspan="4">Nenhum convidado na lista ainda.</td></tr>')+'</table>';
-$('aba-presentes').innerHTML='<div class="card"><h3>Novo presente</h3><div class="grid2">'+
-'<div><label>Nome</label><input id="npNome"></div><div><label>Categoria</label><input id="npCat" value="Casa nova"></div>'+
-'<div><label>Valor total (R$)</label><input id="npValor" type="number" min="0"></div><div><label>Número de cotas</label><input id="npCotas" type="number" min="1" value="10"></div>'+
-'<div><label>Foto (link)</label><input id="npImg"></div><div><label>Descrição</label><input id="npDesc"></div></div>'+
-'<button class="btn ouro" style="margin-top:16px" onclick="novoPresente()">Adicionar presente</button></div>'+
+const ep=editandoPresente>=0?dados.presentes[editandoPresente]:null;
+$('aba-presentes').innerHTML='<div class="card"><h3>'+(ep?'Editar presente':'Novo presente')+'</h3><p style="color:#6d6455">Vocês escolhem o presente, o valor total e em quantas cotas ele se divide. O convidado pode dar uma ou mais cotas.</p><div class="grid2">'+
+'<div><label>Nome do presente</label><input id="npNome" placeholder="Ex.: Jantar na lua de mel" value="'+(ep?cpEsc(ep.nome):'')+'"></div><div><label>Categoria</label><input id="npCat" value="'+(ep?cpEsc(ep.categoria):'Casa nova')+'"></div>'+
+'<div><label>Valor total (R$)</label><input id="npValor" type="number" min="0" step="0.01" oninput="calcCota()" value="'+(ep?ep.valor:'')+'"></div><div><label>Número de cotas</label><input id="npCotas" type="number" min="1" oninput="calcCota()" value="'+(ep?ep.cotas||1:10)+'"><small id="valorCota" style="color:#44513c;font-weight:700"></small></div>'+
+'<div><label>Foto do presente (do celular ou link)</label><input id="npFoto" type="file" accept="image/*" onchange="lerFoto(this)"><input id="npImg" placeholder="…ou cole o link da foto" style="margin-top:8px" value="'+(ep&&!/^data:/.test(ep.img)?cpEsc(ep.img):'')+'"></div><div><label>Descrição</label><input id="npDesc" value="'+(ep?cpEsc(ep.desc||''):'')+'"><img id="npPrev" style="width:100%;height:150px;object-fit:cover;border-radius:14px;margin-top:10px;'+(ep?'':'display:none')+'" src="'+(ep?cpEsc(ep.img):'')+'"></div></div>'+
+'<button class="btn ouro" style="margin-top:16px" onclick="salvarPresente()">'+(ep?'Salvar presente':'Adicionar presente')+'</button>'+(ep?' <button class="btn linha" style="margin-top:16px" onclick="editandoPresente=-1;fotoPresente=\'\';render();aba(\'presentes\',document.querySelector(\'[data-aba=presentes]\'))">Cancelar</button>':'')+'</div>'+
 '<table style="margin-top:18px"><tr><th>Presente</th><th>Categoria</th><th>Valor</th><th>Cotas</th><th></th></tr>'+
-dados.presentes.map((p,i)=>`<tr><td><strong>${cpEsc(p.nome)}</strong></td><td>${cpEsc(p.categoria)}</td><td>${p.valor?cpBRL(p.valor):'Livre'}</td><td>${p.cotas?p.recebidas+'/'+p.cotas:'—'}</td>
-<td><button class="btn pequeno linha" onclick="excluirPresente(${i})">Excluir</button></td></tr>`).join('')+'</table>';
+dados.presentes.map((p,i)=>`<tr><td><img src="${cpEsc(p.img)}" style="width:54px;height:40px;object-fit:cover;border-radius:9px;vertical-align:middle;margin-right:8px"><strong>${cpEsc(p.nome)}</strong></td><td>${cpEsc(p.categoria)}</td><td>${p.valor?cpBRL(p.valor):'Livre'}${p.cotas?'<br><small>'+cpBRL(p.valor/p.cotas)+'/cota</small>':''}</td><td>${p.cotas?p.recebidas+'/'+p.cotas:'—'}</td>
+<td style="white-space:nowrap"><button class="btn pequeno linha" onclick="editarPresente(${i})">Editar</button> <button class="btn pequeno linha" onclick="excluirPresente(${i})">Excluir</button></td></tr>`).join('')+'</table>';calcCota();
 $('aba-config').innerHTML='<div class="card"><h3>Dados do casamento e Pix</h3><div class="grid2">'+
 campo('noiva','Nome da noiva',c.noiva)+campo('noivo','Nome do noivo',c.noivo)+
 '<div><label>Data e hora</label><input id="cf-data" type="datetime-local" value="'+c.data.slice(0,16)+'"></div>'+campo('cidade','Cidade',c.cidade)+
@@ -105,10 +106,13 @@ document.getElementById('cvNome').focus()}
 function excluirConvidado(i){if(!confirm('Excluir o convite de “'+dados.convidados[i].nome+'” da lista?'))return;
 dados.convidados.splice(i,1);if(editandoConvidado===i)editandoConvidado=-1;
 cpSave(dados);render();aba('convidados',document.querySelector('[data-aba=convidados]'))}
-function novoPresente(){const nome=$('npNome').value.trim();if(!nome)return alert('Dê um nome ao presente.');
-dados.presentes.unshift({id:'p'+Date.now(),nome,categoria:$('npCat').value||'Presentes',valor:+$('npValor').value||0,cotas:+$('npCotas').value||1,recebidas:0,
-img:$('npImg').value||'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=80',desc:$('npDesc').value});
-cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
+function calcCota(){const v=+$('npValor')?.value||0,c=+$('npCotas')?.value||0;const el=$('valorCota');if(el)el.textContent=v&&c?'Cada cota: '+cpBRL(v/c):''}
+function lerFoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');const esc=Math.min(1,900/img.width);cv.width=img.width*esc;cv.height=img.height*esc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);fotoPresente=cv.toDataURL('image/jpeg',.82);const pv=$('npPrev');pv.src=fotoPresente;pv.style.display='block'};img.src=URL.createObjectURL(f)}
+function editarPresente(i){editandoPresente=i;fotoPresente='';render();aba('presentes',document.querySelector('[data-aba=presentes]'));window.scrollTo({top:0,behavior:'smooth'})}
+function salvarPresente(){const nome=$('npNome').value.trim();if(!nome)return alert('Dê um nome ao presente.');
+const dadosP={nome,categoria:$('npCat').value||'Presentes',valor:+$('npValor').value||0,cotas:+$('npCotas').value||1,img:fotoPresente||$('npImg').value||(editandoPresente>=0?dados.presentes[editandoPresente].img:'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=80'),desc:$('npDesc').value};
+if(editandoPresente>=0)Object.assign(dados.presentes[editandoPresente],dadosP);else dados.presentes.unshift({id:'p'+Date.now(),recebidas:0,...dadosP});
+editandoPresente=-1;fotoPresente='';cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
 function excluirPresente(i){if(!confirm('Excluir “'+dados.presentes[i].nome+'”?'))return;dados.presentes.splice(i,1);cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
 function salvarConfig(){['noiva','noivo','cidade','local','endereco','pixChave','pixNome','pixCidade','prazoRsvp'].forEach(k=>dados.config[k]=$('cf-'+k).value);
 dados.config.data=$('cf-data').value+':00';cpSave(dados);render();aba('config',document.querySelector('[data-aba=config]'));alert('Salvo! A página do casal já está atualizada neste aparelho.')}

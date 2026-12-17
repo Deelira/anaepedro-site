@@ -36,7 +36,7 @@ pedidos, login real dos noivos e confirmação de Pix pelo painel.
 Pagamento continua direto na chave dos noivos — sem taxa sobre presentes.
 
 ## Modelo comercial (definido por Alisson, 15/12/2026)
-- R$ 500 lançamento (depois R$ 700), sem taxa sobre presentes.
+- R$ 550 lançamento (depois R$ 700), sem taxa sobre presentes.
 - Domínio próprio ~R$ 40/ano no nome do casal.
 - Identidade visual do casamento: +R$ 300.
 - Venda via fotógrafos/cerimonialistas/noivas, comissão de indicação.
