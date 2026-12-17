@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="assets/estilo.css"></head><body>
 <header class="topo"><div class="wrap topo-in">
 <a class="marca" href="#" style="text-decoration:none">Ana <b>&amp;</b> Pedro</a>
-<nav><a href="#historia">Nossa história</a><a href="#detalhes">O grande dia</a><a href="#presentes">Presentes</a>
+<nav><a href="#historia">Nossa história</a><a href="#detalhes">O grande dia</a><a href="#presentes">Presentes</a><a href="#recados" id="navRecados">Recados</a>
 <button class="btn pequeno carrinho-btn" onclick="abrirCarrinho()">Meu presente <span class="selo oculto" id="selo">0</span></button></nav>
 </div></header>
 
@@ -45,6 +45,17 @@
 <div class="card"><div class="n">3</div><h3>Presença confirmada</h3><p>Recebemos seu presente, sua mensagem e sua confirmação.</p></div>
 </div></div></section>
 
+<section class="secao" id="recados"><div class="wrap">
+<p class="kicker">Mural de recados</p><h2 class="titulo">Deixe seu carinho</h2>
+<p class="sub">Uma mensagem para os noivos, para guardar para sempre.</p>
+<div class="recados" id="listaRecados"></div>
+<form class="form-recado" id="formRecado">
+<label>Seu nome</label><input id="recNome" maxlength="60" required placeholder="Como os noivos te conhecem">
+<label>Sua mensagem</label><textarea id="recTexto" rows="3" maxlength="400" required placeholder="Escreva com carinho…"></textarea>
+<button class="btn ouro" style="width:100%;margin-top:18px">Enviar recado</button>
+<p class="aviso oculto" id="recAviso" style="margin-top:14px"></p>
+</form></div></section>
+
 <footer class="rodape"><div class="wrap"><h2>Ana <span style="color:#e8cf9a">&amp;</span> Pedro</h2>
 <p>Mal podemos esperar para celebrar com você.</p><small>Página criada por Alisson Lira</small></div></footer>
 
@@ -63,6 +74,24 @@ const $=id=>document.getElementById(id);
 const cota=p=>p.cotas?Math.round(p.valor/p.cotas):0;
 function fmtData(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function numeros(t){return t.replace(/\d+/g,m=>'<span class="num">'+m+'</span>')}
+function renderRecados(){
+ const modo=dados.config.comentarios||'aprovar';
+ const sec=$('recados'),nav=$('navRecados');
+ if(modo==='desligado'){sec.classList.add('oculto');if(nav)nav.classList.add('oculto');return}
+ const aprovados=dados.comentarios.filter(c=>c.status==='aprovado');
+ $('listaRecados').innerHTML=aprovados.length?aprovados.map(c=>'<article class="recado"><p>“'+cpEsc(c.texto)+'”</p><strong>'+cpEsc(c.nome)+'</strong></article>').join('')
+ :'<p class="sub" style="grid-column:1/-1">Seja a primeira pessoa a deixar um recado.</p>';
+}
+document.getElementById('formRecado').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ const modo=dados.config.comentarios||'aprovar';
+ const nome=$('recNome').value.trim(),texto=$('recTexto').value.trim();
+ if(!nome||!texto)return;
+ dados.comentarios.push({id:'cm-'+Date.now(),nome:nome,texto:texto,status:modo==='aberto'?'aprovado':'pendente',criadoEm:new Date().toISOString()});
+ cpSave(dados);this.reset();renderRecados();
+ const av=$('recAviso');av.classList.remove('oculto');
+ av.textContent=modo==='aberto'?'Recado publicado. Obrigado pelo carinho!':'Recado enviado! Ele aparece aqui depois que os noivos aprovarem.';
+});
 function renderTopo(){const c=dados.config;$('heroData').innerHTML=numeros(fmtData(c.data))+'<br>'+cpEsc(c.local)+' · '+cpEsc(c.cidade);
 $('detLocal').innerHTML='<strong>'+numeros(fmtData(c.data))+'</strong><br>'+cpEsc(c.local)+'<br>'+cpEsc(c.endereco);
 $('detPrazo').innerHTML='Confirme até <strong>'+numeros(cpEsc(c.prazoRsvp))+'</strong> escolhendo um presente aqui na página.'}
@@ -155,7 +184,7 @@ $('gavetaTitulo').textContent='Obrigado!';
 $('gavetaCorpo').innerHTML=`<div class="sucesso"><div class="icone">♥</div><h3 style="font-size:34px">Presente registrado, ${cpEsc(p.nome.split(' ')[0])}!</h3>
 <p style="color:#6d6455">${p.presenca==='sim'?'Presença confirmada: <strong>'+p.quemVai.map(cpEsc).join(', ')+'</strong>.':'Sentiremos sua falta — obrigado pelo carinho.'}<br>Os noivos confirmam o recebimento no painel deles. Pedido <strong>${p.id}</strong>.</p></div>`;
 $('gavetaRodape').innerHTML='<button class="btn" style="width:100%" onclick="fecharTudo()">Voltar à página</button>'}
-renderTopo();contagem();setInterval(contagem,1000);renderFiltros();renderPresentes();atualizarSelo();
+cpAplicarTema(dados.config);renderTopo();renderRecados();contagem();setInterval(contagem,1000);renderFiltros();renderPresentes();atualizarSelo();
 </script><script data-metrica-sistema="casamento">
 (function(){var S="casamento",U="https://xlwtwfnfkpsuktjhlraf.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
 window.metricaSistema=function(t){try{fetch(U+"/rest/v1/rpc/registrar_metrica_sistema",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_sistema:S,p_tipo:t}),keepalive:true}).catch(function(){})}catch(e){}};

@@ -57,11 +57,13 @@ tbody tr{transition:.15s}tbody tr:hover{background:#faf7f1}
 <button class="chip" data-aba="convidados" onclick="aba('convidados',this)">Lista de convidados</button>
 <button class="chip" data-aba="presentes" onclick="aba('presentes',this)">Editar presentes</button>
 <button class="chip" data-aba="config" onclick="aba('config',this)">Casamento e Pix</button>
+<button class="chip" data-aba="aparencia" onclick="aba('aparencia',this)">Aparência e recados</button>
 <button class="chip" onclick="sair()">Sair</button></div>
 <section id="aba-pedidos"></section>
 <section id="aba-convidados" class="oculto"></section>
 <section id="aba-presentes" class="oculto"></section>
 <section id="aba-config" class="oculto"></section>
+<section id="aba-aparencia" class="oculto"></section>
 </main>
 <script src="assets/dados.js"></script>
 <script>
@@ -71,7 +73,7 @@ $('login').classList.toggle('oculto',logado);$('painel').classList.toggle('ocult
 function entrar(){if($('u').value.trim()==='anaepedro'&&$('s').value==='demo123'){sessionStorage.setItem('cp-admin','1');mostrar()}else $('erro').textContent='Usuário ou senha incorretos.'}
 function sair(){sessionStorage.removeItem('cp-admin');mostrar()}
 function aba(nome,btn){document.querySelectorAll('[data-aba]').forEach(b=>b.classList.toggle('ativo',b===btn));
-['pedidos','convidados','presentes','config'].forEach(a=>$('aba-'+a).classList.toggle('oculto',a!==nome))}
+['pedidos','convidados','presentes','config','aparencia'].forEach(a=>$('aba-'+a).classList.toggle('oculto',a!==nome))}
 function render(){const c=dados.config;$('titulo').textContent=c.noiva+' & '+c.noivo;
 const conf=dados.pedidos.filter(p=>p.status==='confirmado'),pend=dados.pedidos.filter(p=>p.status!=='confirmado');
 const total=conf.reduce((s,p)=>s+p.total,0),presencas=conf.filter(p=>p.presenca==='sim').reduce((s,p)=>s+(p.quemVai?p.quemVai.length:1+(p.acompanhantes||0)),0);
@@ -142,6 +144,44 @@ const dadosP={nome,categoria:$('npCat').value||'Presentes',valor:+$('npValor').v
 if(editandoPresente>=0)Object.assign(dados.presentes[editandoPresente],dadosP);else dados.presentes.unshift({id:'p'+Date.now(),recebidas:0,...dadosP});
 editandoPresente=-1;fotoPresente='';cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
 function excluirPresente(i){if(!confirm('Excluir “'+dados.presentes[i].nome+'”?'))return;dados.presentes.splice(i,1);cpSave(dados);render();aba('presentes',document.querySelector('[data-aba=presentes]'))}
+
+const _renderBase=render;render=function(){_renderBase();renderAparencia()};
+function renderAparencia(){
+ const c=dados.config;
+ const opcoes=Object.entries(CP_PALETAS).map(([k,p])=>'<label style="display:flex;gap:12px;align-items:center;border:1.5px solid '+(c.paleta===k?'var(--dourado)':'#ddd0b6')+';border-radius:14px;padding:13px;cursor:pointer;background:#fff;margin:0"><input type="radio" name="paleta" value="'+k+'" '+(c.paleta===k?'checked':'')+' style="width:auto"><span style="display:flex;gap:5px"><i style="width:26px;height:26px;border-radius:50%;background:'+p.primaria+';display:block"></i><i style="width:26px;height:26px;border-radius:50%;background:'+p.destaque+';display:block"></i><i style="width:26px;height:26px;border-radius:50%;background:'+p.alt+';border:1px solid #ddd;display:block"></i></span><strong>'+p.nome+'</strong></label>').join('');
+ const pend=dados.comentarios.filter(x=>x.status==='pendente').length;
+ $('aba-aparencia').innerHTML=
+ '<div class="card"><h3>Aparência da página</h3><p>Escolham a paleta e o estilo. A página do casal muda na hora ao salvar.</p>'+
+ '<label>Paleta de cores</label><div class="grid2">'+opcoes+
+ '<label style="display:flex;gap:12px;align-items:center;border:1.5px solid '+(c.paleta==='personalizada'?'var(--dourado)':'#ddd0b6')+';border-radius:14px;padding:13px;cursor:pointer;background:#fff;margin:0"><input type="radio" name="paleta" value="personalizada" '+(c.paleta==='personalizada'?'checked':'')+' style="width:auto"><strong>Personalizada</strong></label></div>'+
+ '<div class="grid2"><div><label>Cor principal (personalizada)</label><input type="color" id="ap-corPrimaria" value="'+c.corPrimaria+'" style="height:52px;padding:6px"></div>'+
+ '<div><label>Cor de destaque (personalizada)</label><input type="color" id="ap-corDestaque" value="'+c.corDestaque+'" style="height:52px;padding:6px"></div></div>'+
+ '<label>Design do site</label><select id="ap-design">'+
+ [['classico','Clássico — serifado e arredondado'],['moderno','Moderno — limpo e direto'],['minimalista','Minimalista — reto e sem sombras']]
+ .map(([v,n])=>'<option value="'+v+'" '+(c.design===v?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
+ '<label>Recados dos convidados</label><select id="ap-comentarios">'+
+ [['aprovar','Permitir, mas só aparecem depois que aprovarmos'],['aberto','Permitir e publicar na hora'],['desligado','Não permitir recados']]
+ .map(([v,n])=>'<option value="'+v+'" '+(c.comentarios===v?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
+ '<button class="btn ouro" style="margin-top:20px" onclick="salvarAparencia()">Salvar aparência</button></div>'+
+ '<div class="card" style="margin-top:16px"><h3>Recados recebidos'+(pend?' ('+pend+' aguardando aprovação)':'')+'</h3>'+
+ (dados.comentarios.length?dados.comentarios.map((x,i)=>'<div style="border-top:1px solid #f0e7d4;padding:14px 0"><strong>'+cpEsc(x.nome)+'</strong> <span class="tag '+(x.status==='aprovado'?'ok':'pend')+'">'+(x.status==='aprovado'?'publicado':'aguardando')+'</span><p style="margin:6px 0">'+cpEsc(x.texto)+'</p>'+
+ (x.status!=='aprovado'?'<button class="btn pequeno" onclick="moderarRecado('+i+',\'aprovado\')">Aprovar</button> ':'<button class="btn pequeno linha" onclick="moderarRecado('+i+',\'pendente\')">Ocultar</button> ')+
+ '<button class="btn pequeno linha" onclick="excluirRecado('+i+')">Excluir</button></div>').join('')
+ :'<p>Nenhum recado ainda.</p>')+'</div>';
+}
+function salvarAparencia(){
+ const sel=document.querySelector('input[name=paleta]:checked');
+ if(sel)dados.config.paleta=sel.value;
+ dados.config.corPrimaria=$('ap-corPrimaria').value;
+ dados.config.corDestaque=$('ap-corDestaque').value;
+ dados.config.design=$('ap-design').value;
+ dados.config.comentarios=$('ap-comentarios').value;
+ cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'));
+ alert('Salvo! A página do casal já está com a nova aparência neste aparelho.');
+}
+function moderarRecado(i,status){dados.comentarios[i].status=status;cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))}
+function excluirRecado(i){if(!confirm('Excluir o recado de “'+dados.comentarios[i].nome+'”?'))return;dados.comentarios.splice(i,1);cpSave(dados);render();aba('aparencia',document.querySelector('[data-aba=aparencia]'))}
+
 function salvarConfig(){['noiva','noivo','cidade','local','endereco','pixChave','pixNome','pixCidade','prazoRsvp'].forEach(k=>dados.config[k]=$('cf-'+k).value);
 dados.config.data=$('cf-data').value+':00';cpSave(dados);render();aba('config',document.querySelector('[data-aba=config]'));alert('Salvo! A página do casal já está atualizada neste aparelho.')}
 mostrar();
