@@ -1,18 +1,54 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel dos noivos</title><link rel="stylesheet" href="assets/estilo.css">
 <style>
-body{background:#f4efe4}.adm{width:min(1080px,94%);margin:auto;padding:34px 0 70px}
-.adm h1{font-size:46px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
-.stat{background:#fff;border:1px solid #e9dfcd;border-radius:20px;padding:20px}.stat strong{font-size:30px;display:block;color:#44513c}.stat span{color:#8a7f6a;font-size:13px;font-weight:600}
-.abas{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden}
-th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #f0e7d4;font-size:14px;vertical-align:top}
-th{background:#44513c;color:#fff}
-.tag{border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800}
-.tag.ok{background:#e3efda;color:#3d5a2e}.tag.pend{background:#f7e8c3;color:#7a5b12}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.login{max-width:400px;margin:12vh auto;background:#fff;border:1px solid #e9dfcd;border-radius:26px;padding:34px;text-align:center}
-@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}table{display:block;overflow:auto}}
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IBM+Plex+Mono:wght@500;700&display=swap');
+:root{--bg:#121110;--surface:#1a1917;--chip:#26241f;--text:#f2efe7;--muted:#a8a396;--line:#33302a;--orange:#ff6a26;--gold:#d8b36a;--green:#2ea44f}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(255,106,38,.18),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(216,179,106,.12),transparent 55%),var(--bg);color:var(--text);font-family:Archivo,Inter,system-ui,sans-serif;min-height:100vh}
+.adm{width:min(1160px,94%);margin:auto;padding:42px 0 80px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.kicker{color:var(--orange)!important;text-align:left!important;font-family:"IBM Plex Mono",monospace;letter-spacing:.28em}
+.adm h1{font-family:"Cormorant Garamond",serif;font-size:clamp(48px,7vw,76px);font-weight:600;line-height:.95}
+.adm h1 em{color:var(--gold)}
+.subtitulo{color:var(--muted);max-width:620px;margin-top:10px}
+.sino{position:relative;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:12px 18px;font:800 14px Archivo;cursor:pointer}
+.sino b{background:var(--orange);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px}
+.notificacoes{background:linear-gradient(180deg,#201d19,#171512);border:1px solid var(--line);border-radius:24px;padding:22px;margin:26px 0;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.notificacoes h3{font-family:Archivo;font-size:20px;margin-bottom:6px}.notificacoes p{color:var(--muted);margin:0 0 14px;font-size:14px}
+.notif{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}
+.notif i{width:38px;height:38px;border-radius:50%;background:rgba(46,164,79,.16);color:#57d977;display:grid;place-items:center;font-style:normal;flex:none}
+.notif small{color:var(--muted);display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.stat{background:linear-gradient(180deg,#201d19,#171512);border:1px solid var(--line);border-radius:22px;padding:22px;min-width:0;overflow:hidden}
+.stat strong{font-size:clamp(24px,3.4vw,38px);display:block;color:var(--text);font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.stat:first-child strong{color:var(--orange)}.stat span{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.abas{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}
+.chip{background:var(--chip);border:1px solid var(--line);color:var(--muted);padding:11px 18px}
+.chip.ativo{background:var(--orange);border-color:var(--orange);color:#fff}
+.card{background:linear-gradient(180deg,#201d19,#171512);border:1px solid var(--line);color:var(--text);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.card h3{font-family:Archivo;font-size:24px;font-weight:800}.card p{color:var(--muted)!important}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#171512;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+th,td{padding:15px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top;color:var(--text)}
+th{background:#211e1a;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}small{color:var(--muted)}
+.tag{border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+.tag.ok{background:rgba(46,164,79,.16);color:#57d977}.tag.pend{background:rgba(216,179,106,.16);color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{color:var(--muted)}input,select,textarea{background:#100f0e;border:1px solid var(--line);color:var(--text);border-radius:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,106,38,.35);border-color:var(--orange)}
+.btn{background:var(--orange);font-family:Archivo}.btn:hover{background:#ff7d42}.btn.ouro{background:var(--orange)}.btn.ouro:hover{background:#ff7d42}
+.btn.linha{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+.aviso{background:rgba(216,179,106,.1);border:1px solid rgba(216,179,106,.35);color:#e8cf9a;border-radius:16px}
+.login{max-width:430px;margin:11vh auto;background:linear-gradient(180deg,#201d19,#141311);border:1px solid var(--line);border-radius:28px;padding:38px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.login h1{font-family:"Cormorant Garamond",serif;font-size:48px!important}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.adm{padding-top:28px}table{display:block;overflow-x:auto;white-space:normal}th,td{min-width:130px}}
+
+.lista{display:grid;gap:12px}.pedido{display:grid;grid-template-columns:1.2fr 1.4fr .7fr 1.2fr auto;gap:18px;align-items:center;background:linear-gradient(180deg,#201d19,#171512);border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.pedido h4{margin:0 0 4px;font-size:17px}.pedido .rotulo{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.pedido .valor{font-size:22px;font-weight:900;color:var(--orange);white-space:nowrap}.pedido em{color:#e8cf9a}
+tbody tr{transition:.15s}tbody tr:hover{background:rgba(255,255,255,.025)}
+.vazio{background:#171512;border:1px dashed var(--line);border-radius:22px;padding:34px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.pedido{grid-template-columns:1fr 1fr}.pedido .status{grid-column:1/-1}}
+@media(max-width:560px){.pedido{grid-template-columns:1fr}}
 </style></head><body>
 <div id="login" class="login oculto"><h1 style="font-size:40px">Painel dos noivos</h1>
 <p style="color:#6d6455">Entre para ver presentes e presenças.</p>
@@ -22,7 +58,8 @@ th{background:#44513c;color:#fff}
 <p id="erro" style="color:#b03a2e;font-size:13px"></p></div>
 
 <main id="painel" class="adm oculto">
-<p class="kicker" style="text-align:left">Painel dos noivos</p><h1 id="titulo"></h1>
+<div class="topbar"><div><p class="kicker">Painel dos noivos</p><h1 id="titulo"></h1><p class="subtitulo">Presentes, presenças e confirmações de pagamento em um só lugar — sem vocês precisarem confirmar Pix manualmente.</p></div><button class="sino" onclick="document.getElementById('notificacoes').scrollIntoView({behavior:'smooth'})">🔔 Notificações <b id="sinoTotal">0</b></button></div>
+<section class="notificacoes" id="notificacoes"></section>
 <div class="stats" id="stats"></div>
 <div class="abas">
 <button class="chip ativo" data-aba="pedidos" onclick="aba('pedidos',this)">Presentes e presenças</button>
@@ -47,16 +84,20 @@ function aba(nome,btn){document.querySelectorAll('[data-aba]').forEach(b=>b.clas
 function render(){const c=dados.config;$('titulo').textContent=c.noiva+' & '+c.noivo;
 const conf=dados.pedidos.filter(p=>p.status==='confirmado'),pend=dados.pedidos.filter(p=>p.status!=='confirmado');
 const total=conf.reduce((s,p)=>s+p.total,0),presencas=conf.filter(p=>p.presenca==='sim').reduce((s,p)=>s+(p.quemVai?p.quemVai.length:1+(p.acompanhantes||0)),0);
-$('stats').innerHTML=[[cpBRL(total),'recebido e confirmado'],[conf.length,'presentes confirmados'],[presencas,'presenças confirmadas'],[pend.length,'aguardando confirmação']]
+$('stats').innerHTML=[[cpBRL(total),'recebido via Pix'],[conf.length,'pagamentos confirmados'],[presencas,'presenças confirmadas'],[pend.length,'aguardando pagamento']]
 .map(x=>'<div class="stat"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('');
-$('aba-pedidos').innerHTML='<table><tr><th>Convidado</th><th>Presente</th><th>Valor</th><th>Presença</th><th>Status</th><th></th></tr>'+
-(dados.pedidos.length?dados.pedidos.map((p,i)=>`<tr><td><strong>${cpEsc(p.nome)}</strong><br><small>${cpEsc(p.whats||'')} · ${p.id}</small>${p.mensagem?'<br><em>“'+cpEsc(p.mensagem)+'”</em>':''}</td>
-<td>${p.itens.map(it=>cpEsc(it.nome)+(it.qtd>1?' × '+it.qtd:'')).join('<br>')}</td><td><strong>${cpBRL(p.total)}</strong></td>
-<td>${p.presenca==='sim'?(p.quemVai&&p.quemVai.length?'Vai: '+p.quemVai.map(cpEsc).join(', '):'Vai'+(p.acompanhantes?' +'+p.acompanhantes:'')):'Não vai'}</td>
-<td><span class="tag ${p.status==='confirmado'?'ok':'pend'}">${p.status==='confirmado'?'Confirmado':'Aguardando Pix'}</span></td>
-<td>${p.status==='confirmado'?'<button class="btn pequeno linha" onclick="alternar('+i+')">Desfazer</button>':'<button class="btn pequeno ouro" onclick="alternar('+i+')">Confirmar Pix</button>'}</td></tr>`).join('')
-:'<tr><td colspan="6">Nenhum presente ainda.</td></tr>')+'</table>'+
-'<p class="aviso" style="margin-top:14px">Confira o Pix na conta e toque em “Confirmar Pix”: o presente e a presença ficam confirmados juntos.</p>';
+$('sinoTotal').textContent=conf.length;
+$('notificacoes').innerHTML='<h3>Confirmações de pagamento</h3><p>Quando um Pix cai, a confirmação chega aqui automaticamente e o presente e a presença são liberados juntos. Nesta demonstração, os pagamentos confirmados são simulados.</p>'+
+(conf.length?conf.slice().reverse().map(p=>'<div class="notif"><i>✓</i><div><strong>Pagamento confirmado — '+cpBRL(p.total)+'</strong><small>'+cpEsc(p.nome)+' · '+p.itens.map(it=>cpEsc(it.nome)).join(', ')+'</small></div></div>').join(''):'<p>Nenhum pagamento confirmado ainda.</p>');
+$('aba-pedidos').innerHTML='<div class="lista">'+
+(dados.pedidos.length?dados.pedidos.map(p=>`<article class="pedido">
+<div><span class="rotulo">Convidado</span><h4>${cpEsc(p.nome)}</h4><small>${cpEsc(p.whats||'')} · ${p.id}</small>${p.mensagem?'<br><em>“'+cpEsc(p.mensagem)+'”</em>':''}</div>
+<div><span class="rotulo">Presente</span>${p.itens.map(it=>cpEsc(it.nome)+(it.qtd>1?' × '+it.qtd:'')).join('<br>')}</div>
+<div><span class="rotulo">Valor</span><span class="valor">${cpBRL(p.total)}</span></div>
+<div><span class="rotulo">Presença</span>${p.presenca==='sim'?(p.quemVai&&p.quemVai.length?'Vai: '+p.quemVai.map(cpEsc).join(', '):'Vai'+(p.acompanhantes?' +'+p.acompanhantes:'')):'Não vai'}</div>
+<div class="status"><span class="tag ${p.status==='confirmado'?'ok':'pend'}">${p.status==='confirmado'?'✓ Pagamento confirmado':'Aguardando pagamento'}</span></div>
+</article>`).join(''):'<div class="vazio">Nenhum presente ainda. Quando alguém presentear, aparece aqui.</div>')+'</div>'+
+'<p class="aviso" style="margin-top:14px">Vocês não precisam confirmar nada: quando o pagamento cai, a confirmação chega automaticamente neste painel e a presença é liberada junto.</p>';
 const convs=dados.convidados||[],totalPessoas=convs.reduce((s,cv)=>s+1+(cv.acompanhantes||[]).length,0);
 $('aba-convidados').innerHTML='<div class="card"><h3>'+(editandoConvidado>=0?'Editar convite':'Novo convite')+'</h3>'+
 '<p style="color:#6d6455">Vocês definem quem vem: o convidado principal e os acompanhantes, todos nomeados. Na página, o convidado só confirma entre esses nomes quem vai — não escolhe quantos leva.</p><div class="grid2">'+
@@ -90,7 +131,6 @@ campo('pixChave','Chave Pix dos noivos',c.pixChave)+campo('pixNome','Nome no Pix
 campo('pixCidade','Cidade do Pix (sem acento)',c.pixCidade)+campo('prazoRsvp','Prazo de confirmação',c.prazoRsvp)+
 '</div><button class="btn ouro" style="margin-top:18px" onclick="salvarConfig()">Salvar</button></div>'}
 function campo(k,rot,v){return '<div><label>'+rot+'</label><input id="cf-'+k+'" value="'+cpEsc(v)+'"></div>'}
-function alternar(i){dados.pedidos[i].status=dados.pedidos[i].status==='confirmado'?'aguardando':'confirmado';cpSave(dados);render()}
 function salvarConvidado(){const nome=$('cvNome').value.trim();if(!nome)return alert('Dê o nome do convidado principal.');
 const acompanhantes=$('cvAcomp').value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
 if(!Array.isArray(dados.convidados))dados.convidados=[];

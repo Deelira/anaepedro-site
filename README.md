@@ -8,7 +8,7 @@ Site do casal com presentes virtuais pagos via Pix direto na chave dos noivos
   regressiva, história, detalhes, presentes com cotas, carrinho, Pix
   copia-e-cola + QR Code, confirmação de presença.
 - `admin.html` — painel dos noivos (endereço separado, sem link público):
-  presentes recebidos, presenças, confirmar Pix, **lista de convidados**
+  presentes recebidos, presenças, notificações automáticas de pagamento confirmado (sem confirmação manual dos noivos), **lista de convidados**
   (convidado principal + acompanhantes nomeados definidos pelos noivos),
   editar presentes, chave Pix e dados do casamento.
 - Confirmação: o convidado se identifica pelo nome, acha o convite dele
