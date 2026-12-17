@@ -1,7 +1,7 @@
 /* Dados demo + persistência local. Em produção, trocar por banco (Supabase). */
 const CP_KEY='casamento-presentes-v1';
 const CP_DEFAULT={
- config:{noiva:'Ana',noivo:'Pedro',data:'2027-09-18T16:00:00',cidade:'Cajazeiras · PB',local:'Espaço Jardim das Flores',endereco:'Av. das Flores, 123 · Centro',pixChave:'ana.pedro.demo@exemplo.com',pixNome:'ANA E PEDRO DEMO',pixCidade:'CAJAZEIRAS',prazoRsvp:'18 de agosto de 2027'},
+ config:{noiva:'Ana',noivo:'Pedro',data:'2027-09-18T16:00:00',cidade:'Cajazeiras · PB',local:'Espaço Jardim das Flores',endereco:'Av. das Flores, 123 · Centro',pixChave:'ana.pedro.demo@exemplo.com',pixNome:'ANA E PEDRO DEMO',pixCidade:'CAJAZEIRAS',prazoRsvp:'18 de agosto de 2027',paleta:'salvia',design:'classico',corPrimaria:'#44513c',corDestaque:'#b08a3e',comentarios:'aprovar'},
  presentes:[
   {id:'jantar',nome:'Jantar romântico na lua de mel',categoria:'Lua de mel',valor:350,cotas:10,recebidas:4,img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',desc:'Uma noite especial para celebrar o começo da vida a dois.'},
   {id:'hotel',nome:'Diária de hotel com vista para o mar',categoria:'Lua de mel',valor:600,cotas:10,recebidas:3,img:'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80',desc:'Acordar sem pressa, com o mar logo ali.'},
@@ -25,6 +25,11 @@ const CP_DEFAULT={
   {id:'cv-roberto',nome:'Roberto Ferreira',acompanhantes:['Cláudia Ferreira'],confirmacao:null},
   {id:'cv-beatriz',nome:'Beatriz Santos',acompanhantes:[],confirmacao:null}
  ],
+ comentarios:[
+  {id:'cm-1',nome:'Mariana Souza',texto:'Que alegria ver vocês dois! Contando os dias para celebrar esse amor.',status:'aprovado',criadoEm:'2026-12-10T15:00:00'},
+  {id:'cm-2',nome:'Carlos Lima',texto:'Ana e Pedro, vocês combinam demais. Felicidades!',status:'aprovado',criadoEm:'2026-12-14T20:00:00'},
+  {id:'cm-3',nome:'Juliana Almeida',texto:'Já escolhi meu look! Vai ser lindo.',status:'pendente',criadoEm:'2026-12-16T10:00:00'}
+ ],
  pedidos:[
   {id:'AP-1001',conviteId:'cv-mariana',nome:'Mariana Souza',identificadoPor:'Mariana Souza',whats:'(83) 99999-0001',presenca:'sim',quemVai:['Mariana Souza','Rafael Souza'],acompanhantes:1,itens:[{nome:'Jantar romântico na lua de mel',qtd:1,valor:35}],total:35,mensagem:'Que vocês sejam muito felizes!',status:'confirmado',criadoEm:'2026-12-10T14:20:00'},
   {id:'AP-1002',conviteId:'cv-carlos',nome:'Carlos Lima',identificadoPor:'Carlos Lima',whats:'(83) 99999-0002',presenca:'sim',quemVai:['Carlos Lima'],acompanhantes:0,itens:[{nome:'Sofá da sala nova',qtd:2,valor:200}],total:200,mensagem:'',status:'aguardando',criadoEm:'2026-12-14T19:05:00'}
@@ -33,6 +38,8 @@ const CP_DEFAULT={
 function cpLoad(){try{const r=localStorage.getItem(CP_KEY);if(r){const d=JSON.parse(r);
  /* migracao: dados salvos antes da lista de convidados ganham a lista demo */
  if(!Array.isArray(d.convidados))d.convidados=JSON.parse(JSON.stringify(CP_DEFAULT.convidados));
+ if(!Array.isArray(d.comentarios))d.comentarios=JSON.parse(JSON.stringify(CP_DEFAULT.comentarios));
+ d.config=Object.assign({},CP_DEFAULT.config,d.config);
  return d}}catch(e){} return JSON.parse(JSON.stringify(CP_DEFAULT))}
 function cpSave(d){localStorage.setItem(CP_KEY,JSON.stringify(d))}
 const cpBRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -46,4 +53,26 @@ function cpPixPayload(chave,nome,cidade,valor,txid){
  p+=f('58','BR')+f('59',nome.slice(0,25).toUpperCase())+f('60',cidade.slice(0,15).toUpperCase())+f('62',f('05',(txid||'***').slice(0,25)))+'6304';
  let crc=0xFFFF;for(let i=0;i<p.length;i++){crc^=p.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}
  return p+crc.toString(16).toUpperCase().padStart(4,'0');
+}
+
+/* Paletas oferecidas aos noivos: a atual e alternativas de contraste.
+   "personalizada" usa as cores escolhidas no painel. */
+const CP_PALETAS={
+ salvia:{nome:'Verde-sálvia e dourado (atual)',primaria:'#44513c',primariaEscura:'#37432f',primariaClara:'#7d8b6a',destaque:'#b08a3e',destaqueEscura:'#9a7733',fundo:'#faf7f1',alt:'#f1eadd',linha:'#e9dfcd',heroClaro:'#e8cf9a',rodape:'#2f382a'},
+ contraste:{nome:'Azul-marinho e rosé (contraste)',primaria:'#26324e',primariaEscura:'#1b2438',primariaClara:'#5a6b8c',destaque:'#c08a7a',destaqueEscura:'#a96f5f',fundo:'#f7f5f2',alt:'#ece7e0',linha:'#ddd5c9',heroClaro:'#eec9bb',rodape:'#1b2438'},
+ vinho:{nome:'Vinho e champanhe',primaria:'#5e2434',primariaEscura:'#4a1b29',primariaClara:'#96606f',destaque:'#c2a15c',destaqueEscura:'#a8894a',fundo:'#faf6f2',alt:'#f3e9e2',linha:'#e8d9cd',heroClaro:'#ecd9ae',rodape:'#3d1622'},
+ terracota:{nome:'Terracota e areia',primaria:'#9a4a2f',primariaEscura:'#7e3b25',primariaClara:'#c07a58',destaque:'#7d8b6a',destaqueEscura:'#66754f',fundo:'#fbf7f0',alt:'#f4ead9',linha:'#ead9c3',heroClaro:'#f2d8b8',rodape:'#5c2d1d'}
+};
+function cpAplicarTema(cfg){
+ const p=CP_PALETAS[cfg.paleta]||CP_PALETAS.salvia;
+ const r=document.documentElement.style;
+ const primaria=cfg.paleta==='personalizada'?cfg.corPrimaria:p.primaria;
+ const destaque=cfg.paleta==='personalizada'?cfg.corDestaque:p.destaque;
+ r.setProperty('--primaria',primaria);r.setProperty('--destaque',destaque);
+ r.setProperty('--primaria-escura',cfg.paleta==='personalizada'?primaria:p.primariaEscura);
+ r.setProperty('--primaria-clara',cfg.paleta==='personalizada'?destaque:p.primariaClara);
+ r.setProperty('--destaque-escura',cfg.paleta==='personalizada'?destaque:p.destaqueEscura);
+ r.setProperty('--fundo',p.fundo);r.setProperty('--alt',p.alt);r.setProperty('--linha',p.linha);
+ r.setProperty('--hero-claro',p.heroClaro);r.setProperty('--rodape',cfg.paleta==='personalizada'?primaria:p.rodape);
+ document.body.dataset.design=cfg.design||'classico';
 }
