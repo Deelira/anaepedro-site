@@ -1,7 +1,13 @@
 /* Dados demo + persistência local. Em produção, trocar por banco (Supabase). */
 const CP_KEY='casamento-presentes-v1';
 const CP_DEFAULT={
- config:{noiva:'Ana',noivo:'Pedro',data:'2027-09-18T16:00:00',cidade:'Cajazeiras · PB',local:'Espaço Jardim das Flores',endereco:'Av. das Flores, 123 · Centro',pixChave:'ana.pedro.demo@exemplo.com',pixNome:'ANA E PEDRO DEMO',pixCidade:'CAJAZEIRAS',prazoRsvp:'18 de agosto de 2027',paleta:'salvia',design:'classico',corPrimaria:'#44513c',corDestaque:'#b08a3e',comentarios:'aprovar'},
+ config:{noiva:'Ana',noivo:'Pedro',data:'2027-09-18T16:00:00',cidade:'Cajazeiras · PB',local:'Espaço Jardim das Flores',endereco:'Av. das Flores, 123 · Centro',pixChave:'ana.pedro.demo@exemplo.com',pixNome:'ANA E PEDRO DEMO',pixCidade:'CAJAZEIRAS',prazoRsvp:'18 de agosto de 2027',paleta:'salvia',design:'classico',corPrimaria:'#44513c',corDestaque:'#b08a3e',comentarios:'aprovar',liveFotosUrl:'https://jobs-fotografias.alissonlira.com.br/evento.html?codigo=EXEMPLO2026',
+ resumoFotos:[
+  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
+  'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80',
+  'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80',
+  'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80'
+ ]},
  presentes:[
   {id:'jantar',nome:'Jantar romântico na lua de mel',categoria:'Lua de mel',valor:350,cotas:10,recebidas:4,img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',desc:'Uma noite especial para celebrar o começo da vida a dois.'},
   {id:'hotel',nome:'Diária de hotel com vista para o mar',categoria:'Lua de mel',valor:600,cotas:10,recebidas:3,img:'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=900&q=80',desc:'Acordar sem pressa, com o mar logo ali.'},

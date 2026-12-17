@@ -121,3 +121,15 @@ body[data-design="minimalista"] .btn{border-radius:0}
 .recado strong{color:var(--primaria);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .form-recado{max-width:640px;margin:auto;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:28px}
 @media(max-width:820px){.recados{grid-template-columns:1fr}}
+
+/* resumo do grande dia + acesso ao Live Fotos */
+.resumo-live{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:start;margin-top:44px}
+.resumo-live h3{font-size:34px;text-align:center;margin-bottom:16px}
+.resumo-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.resumo-grade img{border-radius:var(--raio);aspect-ratio:4/3;object-fit:cover;width:100%;cursor:pointer;transition:.2s}
+.resumo-grade img:hover{transform:scale(1.02)}
+.live-card{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden;box-shadow:0 12px 32px rgba(90,75,45,.08)}
+.live-card img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.live-corpo{padding:22px;text-align:center}
+.live-corpo p{color:#6d6455;margin:0 0 16px}
+@media(max-width:820px){.resumo-live{grid-template-columns:1fr}}
