@@ -163,6 +163,9 @@ function renderAparencia(){
  [['aprovar','Permitir, mas só aparecem depois que aprovarmos'],['aberto','Permitir e publicar na hora'],['desligado','Não permitir recados']]
  .map(([v,n])=>'<option value="'+v+'" '+(c.comentarios===v?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
  '<button class="btn ouro" style="margin-top:20px" onclick="salvarAparencia()">Salvar aparência</button></div>'+
+ '<div class="card" style="margin-top:16px"><h3>🎙️ Homenagens em áudio (surpresa)</h3><p>Recados de voz que os convidados gravaram ao confirmar presença. Só vocês ouvem aqui — nada aparece na página pública.</p>'+
+ (dados.pedidos.filter(p=>p.homenagemAudio).length?dados.pedidos.filter(p=>p.homenagemAudio).map(p=>'<div style="border-top:1px solid #f0e7d4;padding:14px 0"><strong>'+cpEsc(p.nome)+'</strong>'+(p.homenagemDuracao?' <small>· '+p.homenagemDuracao+'s</small>':'')+(p.mensagem?'<p style="margin:6px 0">“'+cpEsc(p.mensagem)+'”</p>':'')+'<audio controls src="'+p.homenagemAudio+'" style="width:100%;max-width:480px;margin-top:6px"></audio></div>').join('')
+ :'<p>Nenhuma homenagem em áudio ainda. Elas chegam junto com as confirmações de presença.</p>')+'</div>'+
  '<div class="card" style="margin-top:16px"><h3>Recados recebidos'+(pend?' ('+pend+' aguardando aprovação)':'')+'</h3>'+
  (dados.comentarios.length?dados.comentarios.map((x,i)=>'<div style="border-top:1px solid #f0e7d4;padding:14px 0"><strong>'+cpEsc(x.nome)+'</strong> <span class="tag '+(x.status==='aprovado'?'ok':'pend')+'">'+(x.status==='aprovado'?'publicado':'aguardando')+'</span><p style="margin:6px 0">'+cpEsc(x.texto)+'</p>'+
  (x.status!=='aprovado'?'<button class="btn pequeno" onclick="moderarRecado('+i+',\'aprovado\')">Aprovar</button> ':'<button class="btn pequeno linha" onclick="moderarRecado('+i+',\'pendente\')">Ocultar</button> ')+

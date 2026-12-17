@@ -132,7 +132,36 @@ $('gavetaRodape').innerHTML=itens.length?`<div class="total"><span>Total</span><
 <button class="btn linha" style="width:100%;margin-top:9px" onclick="fecharTudo()">Continuar escolhendo</button>`:
 '<button class="btn" style="width:100%" onclick="fecharTudo()">Ver presentes</button>'}
 const normalizar=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function telaDados(){conviteSelecionado=null;$('gavetaTitulo').textContent='Sua confirmação';
+let audioHomenagem='',audioDuracao=0,gravador=null,streamAudio=null,pedacosAudio=[],timerAudio=null,inicioAudio=0;
+async function alternarGravacao(){
+ if(gravador&&gravador.state==='recording'){gravador.stop();return}
+ const aviso=$('avisoAudio');
+ if(!navigator.mediaDevices||!window.MediaRecorder){aviso.classList.remove('oculto');aviso.textContent='Este navegador não grava áudio aqui. Tenta pelo Chrome ou Safari atualizado.';return}
+ try{streamAudio=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){
+  aviso.classList.remove('oculto');aviso.textContent='Precisamos da permissão do microfone para gravar. Libera aí e tenta de novo.';return}
+ aviso.classList.add('oculto');pedacosAudio=[];audioHomenagem='';audioDuracao=0;
+ gravador=new MediaRecorder(streamAudio);
+ gravador.ondataavailable=e=>{if(e.data.size)pedacosAudio.push(e.data)};
+ gravador.onstop=()=>{
+  clearInterval(timerAudio);
+  audioDuracao=Math.min(60,Math.round((Date.now()-inicioAudio)/1000));
+  const blob=new Blob(pedacosAudio,{type:gravador.mimeType||'audio/webm'});
+  const leitor=new FileReader();
+  leitor.onload=()=>{audioHomenagem=leitor.result;const pv=$('previaAudio');pv.src=audioHomenagem;pv.classList.remove('oculto');$('btnApagarAudio').classList.remove('oculto')};
+  leitor.readAsDataURL(blob);
+  streamAudio.getTracks().forEach(t=>t.stop());
+  $('btnGravar').textContent='● Gravar de novo';$('tempoGravacao').textContent='';
+ };
+ inicioAudio=Date.now();gravador.start();
+ $('btnGravar').textContent='■ Parar gravação';
+ timerAudio=setInterval(()=>{
+  const s=Math.floor((Date.now()-inicioAudio)/1000);
+  $('tempoGravacao').textContent='● 0:'+String(Math.min(60,s)).padStart(2,'0')+' / 1:00';
+  if(s>=60&&gravador.state==='recording')gravador.stop();
+ },250);
+}
+function apagarAudio(){audioHomenagem='';audioDuracao=0;const pv=$('previaAudio');pv.removeAttribute('src');pv.classList.add('oculto');$('btnApagarAudio').classList.add('oculto');$('btnGravar').textContent='● Gravar homenagem'}
+function telaDados(){conviteSelecionado=null;audioHomenagem='';audioDuracao=0;$('gavetaTitulo').textContent='Sua confirmação';
 $('gavetaCorpo').innerHTML=`
 <label>Seu nome, como está no convite</label>
 <div class="busca-convite"><input id="fNome" placeholder="Digite seu nome" oninput="conviteSelecionado=null;$('conviteResultado').innerHTML=''">
@@ -140,6 +169,17 @@ $('gavetaCorpo').innerHTML=`
 <div id="conviteResultado"></div>
 <label>WhatsApp</label><input id="fWhats" inputmode="tel" placeholder="(83) 99999-9999">
 <label>Mensagem para os noivos</label><textarea id="fMsg" rows="3" placeholder="Escreva com carinho..."></textarea>
+<label>🎙️ Homenagem em áudio (surpresa, até 1 minuto)</label>
+<div class="quem-vai" style="padding:14px 15px">
+<p style="margin:0 0 10px">Grave um recado de voz para os noivos. <strong>Só eles vão ouvir</strong>, no painel deles — não aparece na página pública. É surpresa!</p>
+<div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+<button type="button" class="btn pequeno ouro" id="btnGravar" onclick="alternarGravacao()">● Gravar homenagem</button>
+<span id="tempoGravacao" style="font-weight:800;color:#b03a2e"></span>
+<button type="button" class="btn pequeno linha oculto" id="btnApagarAudio" onclick="apagarAudio()">Apagar e regravar</button>
+</div>
+<audio id="previaAudio" controls class="oculto" style="width:100%;margin-top:12px"></audio>
+<p class="aviso oculto" id="avisoAudio" style="margin-top:10px"></p>
+</div>
 <p class="aviso" style="margin-top:16px">Os acompanhantes já vêm definidos pelos noivos no convite. Você só confirma, entre os nomes do seu convite, quem vai. Ao pagar o presente via Pix, a confirmação fica registrada.</p>`;
 $('gavetaRodape').innerHTML=`<div class="total"><span>Total do presente</span><span>${cpBRL(totalCarrinho())}</span></div>
 <button class="btn ouro" style="width:100%" onclick="gerarPix()">Gerar Pix</button>`}
@@ -164,7 +204,7 @@ const id='AP-'+Math.floor(1000+Math.random()*9000);
 const pedido={id,conviteId:conviteSelecionado.id,nome:conviteSelecionado.nome,identificadoPor:$('fNome').value.trim(),
 whats:$('fWhats').value.trim(),presenca:quemVai.length?'sim':'nao',quemVai,
 acompanhantes:quemVai.filter(n=>n!==conviteSelecionado.nome).length,
-mensagem:$('fMsg').value.trim(),status:'aguardando',criadoEm:new Date().toISOString(),
+mensagem:$('fMsg').value.trim(),homenagemAudio:audioHomenagem||'',homenagemDuracao:audioDuracao||0,status:'aguardando',criadoEm:new Date().toISOString(),
 itens:Object.entries(carrinho).map(([pid,q])=>{const p=dados.presentes.find(x=>x.id===pid);return{nome:p.nome,qtd:p.valor===0?1:q,valor:p.valor===0?q:q*cota(p)}}),
 total:totalCarrinho()};
 const cv=dados.convidados.find(x=>x.id===conviteSelecionado.id);
